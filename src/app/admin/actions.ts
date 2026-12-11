@@ -111,6 +111,8 @@ export async function confirmPayment(formData: FormData): Promise<string> {
   const note = String(formData.get("note") || "").trim();
   if (!studentId || !Number.isFinite(amount) || amount <= 0 || !label) throw new Error("Enter a student, valid amount and payment label.");
   if (!["Cash", "UPI", "Other"].includes(method)) throw new Error("Choose a valid payment method.");
+  const { data: student, error: studentError } = await supabase.from("students").select("id").eq("id", studentId).eq("owner_id", ownerId).single();
+  if (studentError || !student) throw new Error("Choose a student from your own student list.");
   const receiptToken = crypto.randomUUID();
   const { data, error } = await supabase.from("payments").insert({
     owner_id: ownerId, student_id: studentId, amount, label, method, note,
