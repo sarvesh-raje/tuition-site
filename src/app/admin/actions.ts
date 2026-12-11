@@ -49,9 +49,10 @@ export async function saveStudent(formData: FormData) {
     student_phone: String(formData.get("student_phone") || "").trim(),
     parent_name: String(formData.get("parent_name") || "").trim(),
     parent_phone: String(formData.get("parent_phone") || "").trim(),
-    batch_id: String(formData.get("batch_id") || "") || null
+    batch_id: String(formData.get("batch_id") || "") || null,
+    monthly_fee: String(formData.get("monthly_fee") || "").trim() ? Number(formData.get("monthly_fee")) : null
   };
-  if (!payload.name || !payload.enrolment_id) throw new Error("Student name and enrolment ID are required.");
+  if (!payload.name || !payload.enrolment_id || (payload.monthly_fee !== null && (!Number.isFinite(payload.monthly_fee) || payload.monthly_fee < 0))) throw new Error("Enter a valid student name, enrolment ID and monthly fee.");
   const { error } = await supabase.from("students").insert(payload);
   if (error) throw new Error(error.message);
   revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/fees");
@@ -66,9 +67,10 @@ export async function updateStudent(formData: FormData) {
     student_phone: String(formData.get("student_phone") || "").trim(),
     parent_name: String(formData.get("parent_name") || "").trim(),
     parent_phone: String(formData.get("parent_phone") || "").trim(),
-    batch_id: String(formData.get("batch_id") || "") || null
+    batch_id: String(formData.get("batch_id") || "") || null,
+    monthly_fee: String(formData.get("monthly_fee") || "").trim() ? Number(formData.get("monthly_fee")) : null
   };
-  if (!id || !payload.name || !payload.enrolment_id) throw new Error("Student name and enrolment ID are required.");
+  if (!id || !payload.name || !payload.enrolment_id || (payload.monthly_fee !== null && (!Number.isFinite(payload.monthly_fee) || payload.monthly_fee < 0))) throw new Error("Enter a valid student name, enrolment ID and monthly fee.");
   const { error } = await supabase.from("students").update(payload).eq("id", id).eq("owner_id", ownerId);
   if (error) throw new Error(error.message);
   revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/fees");
