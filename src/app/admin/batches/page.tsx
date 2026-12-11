@@ -22,6 +22,7 @@ type Student = {
   parent_name: string;
   parent_phone: string;
   batch_id: string | null;
+  monthly_fee: number | null;
 };
 type BatchDraft = {
   class_level: string;
@@ -38,6 +39,7 @@ type StudentDraft = {
   parent_phone: string;
   class_level: string;
   batch_id: string;
+  monthly_fee: string;
 };
 
 const dayOptions = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -103,7 +105,7 @@ export default function BatchesPage() {
     setUserId(auth.user.id);
     const [batchResult, studentResult] = await Promise.all([
       supabase.from("batches").select("id,owner_id,class_level,name,days,start_time,end_time,status").order("class_level").order("start_time"),
-      supabase.from("students").select("id,owner_id,enrolment_id,name,student_phone,parent_name,parent_phone,batch_id").order("name")
+      supabase.from("students").select("id,owner_id,enrolment_id,name,student_phone,parent_name,parent_phone,batch_id,monthly_fee").order("name")
     ]);
     if (batchResult.error) setError(batchResult.error.message);
     else setBatches((batchResult.data ?? []) as Batch[]);
