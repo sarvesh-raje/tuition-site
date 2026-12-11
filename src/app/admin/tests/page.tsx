@@ -25,6 +25,7 @@ export default function TestsPage() {
   const [testDate, setTestDate] = useState(today());
   const [maxMarks, setMaxMarks] = useState("100");
   const [ownerId, setOwnerId] = useState("");
+  const [coachingName, setCoachingName] = useState("your coaching class");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -35,14 +36,14 @@ export default function TestsPage() {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { window.location.assign("/login"); return; }
     setOwnerId(auth.user.id);
-    const [{ data: batchRows, error: batchError }, { data: testRows, error: testError }] = await Promise.all([
+    const [{ data: batchRows, error: batchError }, { data: testRows, error: testError }, { data: settings }] = await Promise.all([
       supabase.from("batches").select("id,name,class_level").eq("status", "active").order("class_level").order("name"),
       supabase.from("tests").select("id,title,test_date,max_marks,batch_id").order("test_date", { ascending: false })
     ]);
     if (batchError) setError(batchError.message);
     if (testError) setError(testError.message);
     setBatches((batchRows || []) as Batch[]);
-    setTests((testRows || []) as TestRow[]);
+    setTests((testRows || []) as TestRow[]);\n    setCoachingName(settings?.coaching_name?.trim() || "your coaching class");
     setLoading(false);
   }, [supabase]);
   useEffect(() => { void load(); }, [load]);
