@@ -24,7 +24,7 @@ function localDateValue(date = new Date()) {
 }
 function displayDate(value: string) {
   if (!value) return "";
-  return new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 function whatsappNumber(value: string) {
   const digits = (value || "").replace(/\D/g, "");
