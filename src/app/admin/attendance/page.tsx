@@ -174,8 +174,9 @@ export default function AttendancePage() {
     const student = students.find((item) => item.id === message.student_id);
     const phone = whatsappNumber(student?.parent_phone || "");
     if (!phone) { setError("Add a valid parent phone number for " + (student?.name || "this student") + " before opening WhatsApp."); return; }
-    const opened = window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(message.text), "_blank", "noopener,noreferrer");
+    const opened = window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(message.text), "_blank");
     if (!opened) { setError("Your browser blocked the WhatsApp tab. Allow pop-ups and tap Send next again."); return; }
+    opened.opener = null;
     setError(""); setQueueWaiting(true); waitingRef.current = true;
   }
 
@@ -194,7 +195,7 @@ export default function AttendancePage() {
 
   useEffect(() => {
     async function onReturn() {
-      if (!waitingRef.current || !queueRef.current[indexRef.current]) return;
+      if (document.visibilityState !== "visible" || !waitingRef.current || !queueRef.current[indexRef.current]) return;
       waitingRef.current = false; setQueueWaiting(false);
       const current = queueRef.current[indexRef.current];
       const { error: updateError } = await supabase.from("message_queue").update({ sent: true }).eq("id", current.id).eq("owner_id", userId);
