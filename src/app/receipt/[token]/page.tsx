@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Payment receipt" };
 type Receipt = { receipt_number:string; student_name:string; batch_name:string|null; amount:number; label:string; method:string; note:string|null; date:string; coaching_name:string };
 const money=(n:number)=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
-const paidDate=(value:string)=>new Date(value).toLocaleDateString("en-IN",{day:"2-digit",month:"short",timeZone:"Asia/Kolkata"});
+const paidDate=(value:string)=>{const parts=value.slice(0,10).split("-");return parts.length===3?parts[2]+"/"+parts[1]:value;};
 export default async function PublicReceipt({params}:{params:Promise<{token:string}>}) {
  const {token}=await params;
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) notFound();
