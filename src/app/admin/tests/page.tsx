@@ -38,7 +38,8 @@ export default function TestsPage() {
     setOwnerId(auth.user.id);
     const [{ data: batchRows, error: batchError }, { data: testRows, error: testError }, { data: settings }] = await Promise.all([
       supabase.from("batches").select("id,name,class_level").eq("status", "active").order("class_level").order("name"),
-      supabase.from("tests").select("id,title,test_date,max_marks,batch_id").order("test_date", { ascending: false })
+      supabase.from("tests").select("id,title,test_date,max_marks,batch_id").order("test_date", { ascending: false }),
+      supabase.from("settings").select("coaching_name").eq("owner_id", auth.user.id).maybeSingle()
     ]);
     if (batchError) setError(batchError.message);
     if (testError) setError(testError.message);
