@@ -4,30 +4,18 @@ import Management from "../management";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminSection({
-  params,
-  searchParams
-}: {
-  params: Promise<{ section: string }>;
-  searchParams?: Promise<{ date?: string | string[] }>;
-}) {
+export default async function AdminSection({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
   if (!["batches", "students", "settings"].includes(section)) notFound();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const indiaDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const query = searchParams ? await searchParams : {};
-  const requestedDate = Array.isArray(query.date) ? query.date[0] : query.date;
-  const selectedDate = section === "attendance" && requestedDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate) ? requestedDate : indiaDate;
-  const [batchResult, studentResult, settingsResult, attendanceResult, paymentResult] = await Promise.all([
-    supabase.from("batches").select("*").order("class_level").order("name"),
-    supabase.from("students").select("*").order("name"),
-    supabase.from("settings").select("*").eq("owner_id", user.id).maybeSingle(),
-    supabase.from("attendance").select("*").eq("date", selectedDate),
-    supabase.from("payments").select("*").order("created_at", { ascending: false }).limit(100)
+  const [{ data: batches, error: batchError }, { data: students, error: studentError }, { data: settings, error: settingsError }] = await Promise.all([
+    supabase.from("batches").select("*").eq("owner_id", user.id).order("class_level").order("name"),
+    supabase.from("students").select("*").eq("owner_id", user.id).order("name"),
+    supabase.from("settings").select("*").eq("owner_id", user.id).maybeSingle()
   ]);
-  const errors = [batchResult.error, studentResult.error, settingsResult.error, attendanceResult.error, paymentResult.error].filter(Boolean);
-  if (errors.length) throw new Error(errors.map(e => e?.message).join("; "));
-  return <Management section={section} batches={batchResult.data || []} students={studentResult.data || []} settings={settingsResult.data} attendance={attendanceResult.data || []} payments={paymentResult.data || []} today={selectedDate} />;
+  const errors = [batchError, studentError, settingsError].filter(Boolean);
+  if (errors.length) throw new Error(errors.map((error) => error?.message).join("; "));
+  return <Management section={section} batches={batches || []} students={students || []} settings={settings} attendance={[]} payments={[]} today="" />;
 }
