@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "My Maths Classes",
-  "short_name": "Maths Classes",
-  "description": "Coaching class information and teacher dashboard",
+  "name": "mv² | Mathematics",
+  "short_name": "mv²",
+  "description": "Mathematics coaching with Mr. Vivekanand Suryawanshi",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f5f7ff",
-  "theme_color": "#3730a3",
+  "background_color": "#f7f8fc",
+  "theme_color": "#17145b",
   "icons": [
     { "src": "/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
     { "src": "/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
