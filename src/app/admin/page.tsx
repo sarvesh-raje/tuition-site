@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 const inr = (value: number) => "₹" + value.toLocaleString("en-IN", { maximumFractionDigits: 0 });
 const todayInIndia = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const monthStartInIndia = () => todayInIndia().slice(0, 7) + "-01";
+const nextMonthStart = (value: string) => new Date(Date.UTC(Number(value.slice(0, 4)), Number(value.slice(5, 7)), 1)).toISOString().slice(0, 10);
 
 export default async function AdminHome() {
   const supabase = await createClient();
@@ -15,20 +16,20 @@ export default async function AdminHome() {
 
   const today = todayInIndia();
   const monthStart = monthStartInIndia();
-  const [{ count: batches, error: batchError }, { data: students, count: studentCount, error: studentError }, { data: payments, error: paymentError }, { data: attendance, error: attendanceError }, { data: settings }] = await Promise.all([
+  const [{ count: batches, error: batchError }, { count: studentCount, error: studentError }, { data: installments, error: installmentError }, { data: payments, error: paymentError }, { data: attendance, error: attendanceError }, { data: settings }] = await Promise.all([
     supabase.from("batches").select("id", { count: "exact", head: true }).eq("status", "active"),
-    supabase.from("students").select("id,monthly_fee", { count: "exact" }).eq("is_active", true),
+    supabase.from("students").select("id", { count: "exact", head: true }).eq("is_active", true),
+    supabase.from("fee_installments").select("student_id,amount").gte("due_date", monthStart).lt("due_date", nextMonthStart(monthStart)),
     supabase.from("payments").select("student_id,amount").eq("month", monthStart),
     supabase.from("attendance").select("status").eq("date", today),
     supabase.from("settings").select("coaching_name,teacher_name").eq("owner_id", user.id).maybeSingle()
   ]);
 
-  const feeByStudent = new Map<string, number>();
-  for (const payment of payments || []) feeByStudent.set(payment.student_id, (feeByStudent.get(payment.student_id) || 0) + Number(payment.amount || 0));
-  const pendingFees = (students || []).reduce((total, student) => {
-    const due = Math.max(0, Number(student.monthly_fee || 0) - (feeByStudent.get(student.id) || 0));
-    return total + due;
-  }, 0);
+  const dueByStudent = new Map<string, number>();
+  for (const installment of installments || []) dueByStudent.set(installment.student_id, (dueByStudent.get(installment.student_id) || 0) + Number(installment.amount || 0));
+  const paidByStudent = new Map<string, number>();
+  for (const payment of payments || []) paidByStudent.set(payment.student_id, (paidByStudent.get(payment.student_id) || 0) + Number(payment.amount || 0));
+  const pendingFees = Array.from(dueByStudent.entries()).reduce((total, [studentId, due]) => total + Math.max(0, due - (paidByStudent.get(studentId) || 0)), 0);
   const present = (attendance || []).filter((row) => row.status === "present").length;
   const late = (attendance || []).filter((row) => row.status === "late").length;
   const absent = (attendance || []).filter((row) => row.status === "absent").length;
@@ -56,10 +57,10 @@ export default async function AdminHome() {
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div className="rounded-3xl bg-gradient-to-br from-indigo-700 to-indigo-950 p-5 text-white shadow-lg shadow-indigo-900/10"><p className="text-sm font-medium text-indigo-200">Active batches</p><p className="mt-3 text-4xl font-black">{batchError ? "—" : batches ?? 0}</p><p className="mt-1 text-xs text-indigo-200">Currently running</p></div>
             <div className={metricCard}><p className="text-sm font-medium text-slate-500 dark:text-slate-400">Active students</p><p className="mt-3 text-4xl font-black text-slate-950 dark:text-white">{studentError ? "—" : studentCount ?? 0}</p><p className="mt-1 text-xs text-slate-400">Currently enrolled</p></div>
-            <div className={metricCard}><p className="text-sm font-medium text-slate-500 dark:text-slate-400">Fees pending</p><p className="mt-3 text-3xl font-black text-amber-600">{paymentError || studentError ? "—" : inr(pendingFees)}</p><p className="mt-1 text-xs text-slate-400">Outstanding this month</p></div>
+            <div className={metricCard}><p className="text-sm font-medium text-slate-500 dark:text-slate-400">Fees pending</p><p className="mt-3 text-3xl font-black text-amber-600">{paymentError || installmentError ? "—" : inr(pendingFees)}</p><p className="mt-1 text-xs text-slate-400">Outstanding this month</p></div>
             <div className={metricCard}><p className="text-sm font-medium text-slate-500 dark:text-slate-400">Today's attendance</p><p className="mt-3 text-3xl font-black text-slate-950 dark:text-white">{attendanceError ? "—" : marked + "/" + (studentCount ?? 0)}</p><p className="mt-1 text-xs text-slate-400">{present} present · {late} late · {absent} absent</p></div>
           </div>
-          {!paymentError && !studentError && (students || []).every((student) => student.monthly_fee == null) && <p className="mt-3 text-xs text-slate-500">Set monthly fees on student records to calculate pending fees.</p>}
+          {!paymentError && !installmentError && !(installments || []).length && <p className="mt-3 text-xs text-slate-500">No fee installments are due this month.</p>}
           {!attendanceError && marked === 0 && <p className="mt-3 text-xs text-slate-500">No attendance has been recorded today.</p>}
         </section>
 
