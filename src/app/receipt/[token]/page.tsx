@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import ReceiptActions from "./receipt-actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Payment receipt | mv²" };
+export const metadata = { title: "Payment receipt" };
 
 type Receipt = {
   receipt_number: string;
