@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   saveBatch, archiveBatch, saveStudent, updateStudent, archiveStudent, restoreStudent,
-  markAttendance, recordPayment, updatePayment, updateSettings
+  markAttendance, updateSettings
 } from "./actions";
 
 type Row = Record<string, any>;
@@ -20,8 +20,8 @@ export default function Management({ section, batches, students, settings, atten
   const [editingStudent,setEditingStudent] = useState<Row|null>(null);
   const [editingPayment,setEditingPayment] = useState<Row|null>(null);
   const activeStudents = students.filter(s => s.is_active !== false);
-  const title:Record<string,string> = {batches:"Batches",students:"Students",attendance:"Attendance",fees:"Fees & payments",settings:"Settings"};
-  const subtitle:Record<string,string> = {batches:"Create and manage class schedules.",students:"Keep student and parent contact details organised.",attendance:"Mark and review attendance by date.",fees:"Record and correct payments. Nothing is sent automatically.",settings:"Control the public coaching profile and contact details."};
+  const title:Record<string,string> = {batches:"Batches",students:"Students",attendance:"Attendance",payments:"Payments",settings:"Settings"};
+  const subtitle:Record<string,string> = {batches:"Create and manage class schedules.",students:"Keep student and parent contact details organised.",attendance:"Mark and review attendance by date.",payments:"Confirm and review payments.",settings:"Control the public coaching profile and contact details."};
   async function run(action:(data:FormData)=>Promise<void>, data:FormData) {
     setError("");setNotice("");
     try { await action(data); setNotice("Saved successfully."); }
