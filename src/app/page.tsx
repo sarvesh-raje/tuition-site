@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
@@ -23,8 +24,7 @@ export default async function Home() {
       <div className="mx-auto max-w-5xl">
         <header className="flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3" aria-label="mv² home">
-            <span className="brand-mark">mv<sup>2</sup></span>
-            <span className="leading-tight"><span className="block text-lg font-extrabold tracking-tight text-slate-950">{name}</span><span className="block text-[11px] font-medium tracking-[.16em] text-slate-500">MATHEMATICS</span></span>
+            <BrandLogo name={name} />
           </Link>
           <Link className="rounded-full border border-slate-200 bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700" href="/login">Teacher portal <span aria-hidden="true">↗</span></Link>
         </header>
