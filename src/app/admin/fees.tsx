@@ -52,8 +52,6 @@ export default function FeesManagement({ batches, students, payments, settings, 
   const paidRows = rows.filter((row) => row.paid);
   const pendingRows = rows.filter((row) => !row.paid);
   const coachingName = settings?.coaching_name || "Coaching";
-  const teacherPhone = digits(settings?.teacher_phone || "");
-  const site = typeof window === "undefined" ? "" : window.location.origin;
 
   function reminderLink(row: Row) {
     const parent = row.student.parent_name || "Parent";
@@ -62,7 +60,7 @@ export default function FeesManagement({ batches, students, payments, settings, 
   }
 
   function receiptLink(token: string, student: Row) {
-    const url = `${site}/receipt/${token}`;
+    const url = `${window.location.origin}/receipt/${token}`;
     const text = `Namaste, ${student.name}'s fee receipt from ${coachingName}: ${url}`;
     return `https://wa.me/${digits(student.parent_phone || "")}?text=${encodeURIComponent(text)}`;
   }
@@ -103,7 +101,7 @@ export default function FeesManagement({ batches, students, payments, settings, 
       <label className={"mt-5 block max-w-sm " + label}>Filter by batch<select value={batchId} onChange={(event) => setBatchId(event.target.value)} className={field}><option value="all">All active batches</option>{activeBatches.map((batch) => <option key={batch.id} value={batch.id}>{batch.name} · Class {batch.class_level}</option>)}</select></label>
     </div>
 
-    {notice && <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-800">{notice}</p>{receiptToken && receiptStudent && digits(receiptStudent.parent_phone || "") && <a className="mt-3 inline-flex rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white" href={receiptLink(receiptToken, receiptStudent)} target="_blank" rel="noreferrer">Send receipt on WhatsApp ↗</a>}{receiptToken && receiptStudent && !digits(receiptStudent.parent_phone || "") && <p className="mt-2 text-xs text-emerald-800">Add a parent phone number to send the receipt.</p>}</div>}
+    {notice && <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-800">{notice}</p>{receiptToken && receiptStudent && digits(receiptStudent.parent_phone || "") && <button type="button" className="mt-3 inline-flex rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white" onClick={() => window.open(receiptLink(receiptToken, receiptStudent), "_blank", "noopener,noreferrer")}>Send receipt on WhatsApp ↗</button>}{receiptToken && receiptStudent && !digits(receiptStudent.parent_phone || "") && <p className="mt-2 text-xs text-emerald-800">Add a parent phone number to send the receipt.</p>}</div>}
     {error && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>}
 
     <div className="grid gap-5 lg:grid-cols-2">
@@ -120,7 +118,7 @@ export default function FeesManagement({ batches, students, payments, settings, 
         <div className="flex items-center justify-between"><h2 className="text-lg font-extrabold text-slate-950">Paid</h2><span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">{paidRows.length}</span></div>
         <div className="mt-4 space-y-3">{paidRows.length ? paidRows.map((row) => <article key={row.student.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
           <div className="flex items-start justify-between gap-3"><div><h3 className="font-bold text-slate-900">{row.student.name}</h3><p className="mt-1 text-xs text-slate-500">{row.batch.name} · Class {row.batch.class_level}</p><p className="mt-2 text-sm font-bold text-emerald-700">{money(row.collected)} received</p></div><span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-extrabold uppercase text-emerald-800">Paid</span></div>
-          {row.latestPayment?.receipt_token && digits(row.student.parent_phone || "") && <a href={receiptLink(row.latestPayment.receipt_token, row.student)} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-xl border border-emerald-200 bg-white px-4 py-3 text-xs font-bold text-emerald-800">Send receipt on WhatsApp ↗</a>}
+          {row.latestPayment?.receipt_token && digits(row.student.parent_phone || "") && <button type="button" onClick={() => window.open(receiptLink(row.latestPayment.receipt_token, row.student), "_blank", "noopener,noreferrer")} className="mt-4 inline-flex rounded-xl border border-emerald-200 bg-white px-4 py-3 text-xs font-bold text-emerald-800">Send receipt on WhatsApp ↗</button>}
         </article>) : <p className="rounded-2xl border border-dashed border-slate-300 p-7 text-center text-sm text-slate-500">No payments confirmed for this batch and month.</p>}</div>
       </section>
     </div>
