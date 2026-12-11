@@ -11,6 +11,7 @@ const field = "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white 
 const primary = "inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700";
 const phone = (value: string) => { const digits = (value || "").replace(/\\D/g, ""); return digits.length === 10 ? "91" + digits : digits.length === 12 && digits.startsWith("91") ? digits : ""; };
+const dateLabel = (value: string) => value ? new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
 
 export default function TestsPage() {
   const supabase = useMemo(() => createClient(), []);
@@ -142,11 +143,11 @@ export default function TestsPage() {
       </form>
     </section>
     <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <label className="block text-sm font-bold">Open existing test<select value={testId} onChange={(e) => setTestId(e.target.value)} className={field}><option value="">Choose a test</option>{tests.map((test) => <option key={test.id} value={test.id}>{test.title} · {test.test_date}</option>)}</select></label>
+      <label className="block text-sm font-bold">Open existing test<select value={testId} onChange={(e) => setTestId(e.target.value)} className={field}><option value="">Choose a test</option>{tests.map((test) => <option key={test.id} value={test.id}>{test.title} · {dateLabel(test.test_date)}</option>)}</select></label>
       {!loading && !tests.length && <p className="mt-4 rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500 dark:border-slate-700">No tests yet. Create the first test above.</p>}
     </section>
     {selectedTest && <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">{selectedTest.title}</h2><p className="text-xs text-slate-500">{selectedTest.test_date} · Out of {selectedTest.max_marks}</p></div><button onClick={() => void saveResults()} disabled={saving || !students.length} className={primary}>{saving ? "Saving…" : "Save marks"}</button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">{selectedTest.title}</h2><p className="text-xs text-slate-500">{dateLabel(selectedTest.test_date)} · Out of {selectedTest.max_marks}</p></div><button onClick={() => void saveResults()} disabled={saving || !students.length} className={primary}>{saving ? "Saving…" : "Save marks"}</button></div>
       {!students.length ? <p className="mt-5 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">No active students in this batch yet.</p> : <div className="mt-4 space-y-2">
         {withRanks.map((student) => <div key={student.id} className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800 sm:grid-cols-[minmax(0,1fr)_100px_76px_120px]">
           <div className="min-w-0"><p className="truncate text-sm font-bold">{student.name}</p><p className="text-xs text-slate-500">{student.enrolment_id}</p></div>
