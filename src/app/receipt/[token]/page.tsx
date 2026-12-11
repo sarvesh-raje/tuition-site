@@ -6,13 +6,13 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Payment receipt" };
 type Receipt = { receipt_number:string; student_name:string; batch_name:string|null; amount:number; label:string; method:string; note:string|null; date:string; coaching_name:string };
 const money=(n:number)=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
-const paidDate=(value:string)=>new Date(value).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
+const paidDate=(value:string)=>new Date(value).toLocaleDateString("en-IN",{day:"2-digit",month:"short",timeZone:"Asia/Kolkata"});
 export default async function PublicReceipt({params}:{params:Promise<{token:string}>}) {
  const {token}=await params;
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) notFound();
  const base=process.env.NEXT_PUBLIC_SUPABASE_URL; const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  if(!base||!key) notFound();
- const response=await fetch(base+"/rest/v1/rpc/get_public_receipt",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_token:token}),cache:"no-store"});
+ const response=await fetch(base+"/functions/v1/public-receipt?token="+encodeURIComponent(token),{headers:{apikey:key},cache:"no-store"});
  if(!response.ok) notFound();
  const receipt=await response.json() as Receipt|null; if(!receipt) notFound();
  return <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-14"><article className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 print:max-w-none print:border-0 print:p-0 print:shadow-none">
