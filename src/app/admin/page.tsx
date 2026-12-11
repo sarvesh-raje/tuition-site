@@ -15,7 +15,7 @@ export default async function AdminHome() {
     ["Batches", "Manage classes and timings", "/admin/batches"],
     ["Students", "Add, edit, archive and restore student records", "/admin/students"],
     ["Attendance", "Record and review attendance by date", "/admin/attendance"],
-    ["Fees", "Review, record and correct fee payments", "/admin/fees"],
+    ["Fees", "Set student fee plans, due dates and confirm payments", "/admin/fees"],
     ["Settings", "Update coaching details and contact number", "/admin/settings"]
   ];
   return (
