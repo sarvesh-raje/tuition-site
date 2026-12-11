@@ -1,28 +1,27 @@
 # mv² Mathematics Coaching
 
-A mobile-first website and private teacher workspace for mv², with Supabase authentication and database storage.
+A mobile-first coaching website and private teacher workspace built with Next.js, Supabase and Vercel.
 
-## What is included
+## Features
 
-- Public coaching homepage with active batches and contact links.
-- Private teacher sign-in.
-- Batch management, including creation, editing and archiving.
-- Student and parent contact records.
-- Daily attendance (present, absent, late).
-- Fee payment records.
-- Public coaching profile settings.
-- Installable PWA support and an offline fallback.
+- Public coaching homepage and private teacher sign-in.
+- Batch and student management.
+- Combined or single-batch attendance with present, absent and late statuses.
+- Class cancellation records excluded from attendance calculations.
+- Guided WhatsApp parent notification queues; the teacher sends each message.
+- Payment records with flexible labels, methods, optional notes and shareable receipts.
+- Private teacher settings and installable PWA support.
 
-## Required environment variables
+## Environment
 
-Create a `.env.local` file in the project root:
+Create `.env.local`:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ```
 
-Use the project's publishable key. Never put a Supabase service-role or secret key in a `NEXT_PUBLIC_` variable.
+Never expose a Supabase service-role or secret key in a public environment variable.
 
 ## Run locally
 
@@ -31,28 +30,15 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
-
 ## First teacher account
 
-Public sign-up is intentionally disabled. The first teacher account must be created by the project owner:
+Public sign-up is disabled. Create the teacher account from Supabase Authentication → Users, then sign in through the Teacher portal. Add real batches and students in the private workspace; no demo records are inserted.
 
-1. Open the Supabase project dashboard.
-2. Go to **Authentication → Users**.
-3. Choose **Add user → Create new user**.
-4. Enter the teacher's email and a strong password. Confirm the email if the dashboard offers that option.
-5. Open the website's **Teacher portal** and sign in with those credentials.
+## Privacy and messaging
 
-The database trigger creates the first teacher account record and default coaching settings. The database is intentionally empty: add real batches and students from the teacher workspace.
+Teacher-owned records are protected by row-level security. Public visitors can view coaching information and active batches. The public receipt route reveals one payment only when its unguessable receipt token is provided. It does not expose student lists or payment searches.
 
-Only the first Auth user is allowed by the database trigger. Do not create extra teacher accounts.
-
-## Data and messaging
-
-- Teacher-owned records are protected by row-level security.
-- Public visitors can read coaching settings and active batches only.
-- WhatsApp links are click-to-open with prefilled text. A teacher or visitor must press Send in WhatsApp.
-- Payments are recorded manually. The site does not collect UPI payments or send messages automatically.
+WhatsApp notifications are click-to-open links with prefilled text. The teacher must review and press Send in WhatsApp; the website does not send messages automatically.
 
 ## Deployment
 
