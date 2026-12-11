@@ -20,5 +20,5 @@ export default async function AdminSection({ params }: { params: Promise<{ secti
   ]);
   const errors = [batchResult.error, studentResult.error, settingsResult.error, attendanceResult.error, paymentResult.error].filter(Boolean);
   if (errors.length) throw new Error(errors.map(e => e?.message).join("; "));
-  return <Management section={section} batches={batchResult.data || []} students={studentResult.data || []} settings={settingsResult.data} attendance={attendanceResult.data || []} payments={paymentResult.data || []} />;
+  return <Management section={section} batches={batchResult.data || []} students={studentResult.data || []} settings={settingsResult.data} attendance={attendanceResult.data || []} payments={paymentResult.data || []} today={indiaDate} />;
 }
