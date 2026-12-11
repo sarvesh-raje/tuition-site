@@ -35,16 +35,18 @@ export default function FeesManagement({ batches, students, payments, settings, 
   const [isPending, startTransition] = useTransition();
 
   const activeBatches = batches.filter((batch) => batch.status === "active");
-  const rows = useMemo(() => students.filter((student) => student.is_active !== false && student.batch_id)
+  const rows = useMemo(() => students
+    .filter((student) => student.is_active !== false && student.batch_id)
     .filter((student) => batchId === "all" || student.batch_id === batchId)
-    .map((student) => {
-      const batch = batches.find((item) => item.id === student.batch_id);
+    .flatMap((student) => {
+      const batch = batches.find((item) => item.id === student.batch_id && item.status === "active");
+      if (!batch) return [];
       const studentPayments = payments.filter((payment) => payment.student_id === student.id && String(payment.month).slice(0, 10) === month);
       const collected = studentPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
       const latestPayment = studentPayments[0] ?? null;
-      const fee = Number(batch?.monthly_fee || 0);
-      return { student, batch, fee, collected, balance: Math.max(0, fee - collected), paid: fee > 0 && collected >= fee, latestPayment };
-    }).filter((row) => row.batch), [students, batches, payments, month, batchId]);
+      const fee = Number(batch.monthly_fee || 0);
+      return [{ student, batch, fee, collected, balance: Math.max(0, fee - collected), paid: fee > 0 && collected >= fee, latestPayment }];
+    }), [students, batches, payments, month, batchId]);
 
   const collectedTotal = rows.reduce((sum, row) => sum + row.collected, 0);
   const paidRows = rows.filter((row) => row.paid);
