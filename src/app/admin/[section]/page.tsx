@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Management from "../management";
-import FeesManagement from "../fees";
+import FeesManagement from "../fees-installments";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,6 @@ export default async function AdminSection({
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   if (section === "fees") {
-    const indiaMonth = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).format(new Date()) + "-01";
     const [batchResult, studentResult, settingsResult, paymentResult, planResult, installmentResult] = await Promise.all([
       supabase.from("batches").select("*").eq("owner_id", user.id).order("class_level").order("name"),
       supabase.from("students").select("*").eq("owner_id", user.id).order("name"),
@@ -29,7 +28,7 @@ export default async function AdminSection({
     ]);
     const errors = [batchResult.error, studentResult.error, settingsResult.error, paymentResult.error, planResult.error, installmentResult.error].filter(Boolean);
     if (errors.length) throw new Error(errors.map((e) => e?.message).join("; "));
-    return <FeesManagement batches={batchResult.data || []} students={studentResult.data || []} settings={settingsResult.data} payments={paymentResult.data || []} plans={planResult.data || []} installments={installmentResult.data || []} initialMonth={indiaMonth} />;
+    return <FeesManagement batches={batchResult.data || []} students={studentResult.data || []} settings={settingsResult.data} payments={paymentResult.data || []} plans={planResult.data || []} installments={installmentResult.data || []} />;
   }
   const indiaDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const query = searchParams ? await searchParams : {};
