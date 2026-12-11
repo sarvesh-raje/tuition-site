@@ -22,7 +22,6 @@ export async function saveBatch(formData: FormData) {
     days,
     start_time: String(formData.get("start_time") || ""),
     end_time: String(formData.get("end_time") || ""),
-    monthly_fee: Number(formData.get("monthly_fee") || 0),
     ...(id ? {} : { status: "active" })
   };
   if (!payload.name || !payload.days.length || !payload.start_time || !payload.end_time) throw new Error("Complete all required batch fields.");
