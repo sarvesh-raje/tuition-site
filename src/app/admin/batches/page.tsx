@@ -11,7 +11,6 @@ type Batch = {
   days: string[];
   start_time: string;
   end_time: string;
-  monthly_fee: number;
   status: "active" | "archived";
 };
 type Student = {
@@ -31,7 +30,6 @@ type BatchDraft = {
   days: string[];
   start_time: string;
   end_time: string;
-  monthly_fee: string;
 };
 type StudentDraft = {
   name: string;
@@ -51,7 +49,6 @@ const blankBatch = (): BatchDraft => ({
   days: [],
   start_time: "",
   end_time: "",
-  monthly_fee: ""
 });
 const blankStudent = (batch?: Batch): StudentDraft => ({
   name: "",
@@ -59,7 +56,8 @@ const blankStudent = (batch?: Batch): StudentDraft => ({
   parent_name: "",
   parent_phone: "",
   class_level: String(batch?.class_level ?? "6"),
-  batch_id: batch?.id ?? ""
+  batch_id: batch?.id ?? "",
+  monthly_fee: ""
 });
 const inputClass = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white";
 const labelClass = "block text-sm font-semibold text-slate-700 dark:text-slate-200";
@@ -104,7 +102,7 @@ export default function BatchesPage() {
     }
     setUserId(auth.user.id);
     const [batchResult, studentResult] = await Promise.all([
-      supabase.from("batches").select("id,owner_id,class_level,name,days,start_time,end_time,monthly_fee,status").order("class_level").order("start_time"),
+      supabase.from("batches").select("id,owner_id,class_level,name,days,start_time,end_time,status").order("class_level").order("start_time"),
       supabase.from("students").select("id,owner_id,enrolment_id,name,student_phone,parent_name,parent_phone,batch_id").order("name")
     ]);
     if (batchResult.error) setError(batchResult.error.message);
@@ -146,8 +144,7 @@ export default function BatchesPage() {
       days: batch.days ?? [],
       start_time: timeLabel(batch.start_time),
       end_time: timeLabel(batch.end_time),
-      monthly_fee: String(batch.monthly_fee ?? "")
-    });
+          });
     setError("");
     setBatchModal(true);
   }
@@ -157,8 +154,6 @@ export default function BatchesPage() {
     if (!name) { setError("Enter a batch name."); return; }
     if (!batchDraft.days.length) { setError("Choose at least one class day."); return; }
     if (batchDraft.end_time <= batchDraft.start_time) { setError("End time must be later than start time."); return; }
-    const fee = Number(batchDraft.monthly_fee);
-    if (!Number.isFinite(fee) || fee < 0) { setError("Enter a valid monthly fee."); return; }
     setSaving(true); setError(""); setNotice("");
     const values = {
       class_level: Number(batchDraft.class_level),
@@ -166,7 +161,6 @@ export default function BatchesPage() {
       days: batchDraft.days,
       start_time: batchDraft.start_time,
       end_time: batchDraft.end_time,
-      monthly_fee: fee
     };
     const result = editingBatchId
       ? await supabase.from("batches").update(values).eq("id", editingBatchId).eq("owner_id", userId)
@@ -213,7 +207,8 @@ export default function BatchesPage() {
       parent_name: student.parent_name ?? "",
       parent_phone: student.parent_phone ?? "",
       class_level: String(batch?.class_level ?? "6"),
-      batch_id: student.batch_id ?? ""
+      batch_id: student.batch_id ?? "",
+      monthly_fee: student.monthly_fee == null ? "" : String(student.monthly_fee)
     });
     setError("");
     setStudentModal(true);
@@ -227,7 +222,8 @@ export default function BatchesPage() {
       student_phone: studentDraft.student_phone.trim(),
       parent_name: studentDraft.parent_name.trim(),
       parent_phone: studentDraft.parent_phone.trim(),
-      batch_id: studentDraft.batch_id
+      batch_id: studentDraft.batch_id,
+      monthly_fee: studentDraft.monthly_fee.trim() ? Number(studentDraft.monthly_fee) : null
     };
     const result = editingStudentId
       ? await supabase.from("students").update(values).eq("id", editingStudentId).eq("owner_id", userId)
@@ -318,7 +314,7 @@ export default function BatchesPage() {
                       <div className="p-5">
                         <div className="flex items-start justify-between gap-3">
                           <div><span className="inline-flex rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{batch.name}</span><h3 className="mt-3 text-xl font-extrabold">{timeLabel(batch.start_time)} – {timeLabel(batch.end_time)}</h3><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{(batch.days ?? []).join(" · ") || "Days not set"}</p></div>
-                          <div className="text-right"><p className="text-lg font-extrabold">₹{Number(batch.monthly_fee).toLocaleString("en-IN")}</p><p className="text-xs text-slate-400">per month</p></div>
+                          
                         </div>
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
                           <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">{count} {count === 1 ? "student" : "students"}</span>
@@ -333,7 +329,7 @@ export default function BatchesPage() {
                       {open && <div className="border-t border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/60 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="font-extrabold">Students in {batch.name}</h4><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Enrolment IDs are generated when a student is saved.</p></div>{batch.status === "active" && <div className="flex flex-wrap gap-2"><button onClick={() => { setQuickAddOpen(!quickAddOpen); setQuickNames(""); }} className={secondaryButton}>Quick add names</button><button onClick={() => openAddStudent(batch)} className={primaryButton}>＋ Add student</button></div>}</div>
                         {quickAddOpen && <form onSubmit={quickAddStudents} className="mt-4 rounded-xl border border-indigo-100 bg-white p-4 dark:border-indigo-900 dark:bg-slate-900"><label className={labelClass}>Paste student names <span className="font-normal text-slate-400">(one per line or separated by commas)</span><textarea required rows={4} value={quickNames} onChange={(event) => setQuickNames(event.target.value)} placeholder={"Aarav Sharma\nAnaya Patil\nIshaan Joshi"} className={inputClass + " resize-y"} /></label><p className="mt-2 text-xs text-slate-500">Parent and phone details can be completed later using Edit.</p><div className="mt-3 flex gap-2"><button disabled={saving} className={primaryButton}>{saving ? "Adding…" : "Add names to this batch"}</button><button type="button" onClick={() => setQuickAddOpen(false)} className={secondaryButton}>Cancel</button></div></form>}
-                        {selectedStudents.length === 0 ? <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-white p-7 text-center dark:border-slate-800 dark:bg-slate-900"><p className="text-sm font-semibold">No students in this batch yet.</p><p className="mt-1 text-xs text-slate-500">Add one student or paste a list of names.</p></div> : <div className="mt-4 space-y-2">{selectedStudents.map((student) => <div key={student.id} className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-bold">{student.name}</p><span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{student.enrolment_id}</span></div><p className="mt-1 truncate text-xs text-slate-500">{student.parent_name || "Parent details pending"}{student.parent_phone ? " · " + student.parent_phone : ""}</p></div><div className="flex flex-wrap items-center gap-2"><button onClick={() => openEditStudent(student)} className={secondaryButton}>Edit / Move</button><button onClick={() => void removeStudent(student)} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30">Remove</button></div></div>)}</div>}
+                        {selectedStudents.length === 0 ? <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-white p-7 text-center dark:border-slate-800 dark:bg-slate-900"><p className="text-sm font-semibold">No students in this batch yet.</p><p className="mt-1 text-xs text-slate-500">Add one student or paste a list of names.</p></div> : <div className="mt-4 space-y-2">{selectedStudents.map((student) => <div key={student.id} className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-bold">{student.name}</p><span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{student.enrolment_id}</span></div><p className="mt-1 truncate text-xs text-slate-500">{student.parent_name || "Parent details pending"}{student.parent_phone ? " · " + student.parent_phone : ""}</p><p className="mt-1 text-xs font-semibold text-slate-500">{student.monthly_fee == null ? "Fee not set" : "Monthly fee · ₹" + Number(student.monthly_fee).toLocaleString("en-IN")}</p></div><div className="flex flex-wrap items-center gap-2"><button onClick={() => openEditStudent(student)} className={secondaryButton}>Edit / Move</button><button onClick={() => void removeStudent(student)} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30">Remove</button></div></div>)}</div>}
                       </div>}
                     </article>;
                   })}
@@ -346,12 +342,12 @@ export default function BatchesPage() {
         {batchModal && <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setBatchModal(false); }}><form onSubmit={saveBatch} className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl dark:bg-slate-950 sm:rounded-3xl sm:p-7"><div className="flex items-start justify-between"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Batch details</p><h2 className="mt-1 text-2xl font-black">{editingBatchId ? "Edit batch" : "Create batch"}</h2></div><button type="button" onClick={() => setBatchModal(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-lg dark:bg-slate-800">×</button></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2"><label className={labelClass}>Class<select required value={batchDraft.class_level} onChange={(event) => setBatchDraft({ ...batchDraft, class_level: event.target.value })} className={inputClass}><option value="">Select class</option>{[6, 7, 8, 9, 10].map((level) => <option key={level} value={level}>Class {level}</option>)}</select></label><div><span className={labelClass}>Batch name</span><div className="mt-2 flex flex-wrap gap-2">{[...batchNames, "Custom"].map((name) => <button type="button" key={name} onClick={() => setBatchDraft({ ...batchDraft, name })} className={"rounded-full border px-3.5 py-2 text-sm font-semibold transition " + (batchDraft.name === name ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300")}>{name}</button>)}</div>{batchDraft.name === "Custom" && <input required value={batchDraft.customName} onChange={(event) => setBatchDraft({ ...batchDraft, customName: event.target.value })} placeholder="Enter custom batch name" className={inputClass} />}</div></div>
           <div className="mt-5"><span className={labelClass}>Class days</span><div className="mt-2 flex flex-wrap gap-2">{dayOptions.map((day) => <button type="button" key={day} onClick={() => setBatchDraft({ ...batchDraft, days: batchDraft.days.includes(day) ? batchDraft.days.filter((item) => item !== day) : [...batchDraft.days, day] })} className={"rounded-full border px-3 py-2 text-xs font-bold transition " + (batchDraft.days.includes(day) ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300")}>{day.slice(0, 3)}</button>)}</div></div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3"><label className={labelClass}>Start time<input required type="time" value={batchDraft.start_time} onChange={(event) => setBatchDraft({ ...batchDraft, start_time: event.target.value })} className={inputClass} /></label><label className={labelClass}>End time<input required type="time" value={batchDraft.end_time} onChange={(event) => setBatchDraft({ ...batchDraft, end_time: event.target.value })} className={inputClass} /></label><label className={labelClass}>Monthly fee (₹)<input required min="0" step="1" type="number" value={batchDraft.monthly_fee} onChange={(event) => setBatchDraft({ ...batchDraft, monthly_fee: event.target.value })} placeholder="e.g. 1500" className={inputClass} /></label></div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-3"><label className={labelClass}>Start time<input required type="time" value={batchDraft.start_time} onChange={(event) => setBatchDraft({ ...batchDraft, start_time: event.target.value })} className={inputClass} /></label><label className={labelClass}>End time<input required type="time" value={batchDraft.end_time} onChange={(event) => setBatchDraft({ ...batchDraft, end_time: event.target.value })} className={inputClass} /></label></div>
           {error && <p role="alert" className="mt-4 text-sm font-medium text-rose-600">{error}</p>}<div className="mt-7 flex gap-3"><button disabled={saving} className={"flex-1 " + primaryButton}>{saving ? "Saving…" : editingBatchId ? "Save changes" : "Create batch"}</button><button type="button" onClick={() => setBatchModal(false)} className={secondaryButton}>Cancel</button></div>
         </form></div>}
 
         {studentModal && <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setStudentModal(false); }}><form onSubmit={saveStudent} className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl dark:bg-slate-950 sm:rounded-3xl sm:p-7"><div className="flex items-start justify-between"><div><p className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">Student record</p><h2 className="mt-1 text-2xl font-black">{editingStudentId ? "Edit student" : "Add student"}</h2></div><button type="button" onClick={() => setStudentModal(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-lg dark:bg-slate-800">×</button></div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2"><label className={labelClass}>Student name<input required autoFocus value={studentDraft.name} onChange={(event) => setStudentDraft({ ...studentDraft, name: event.target.value })} placeholder="Full name" className={inputClass} /></label><label className={labelClass}>Student phone <span className="font-normal text-slate-400">(optional)</span><input type="tel" value={studentDraft.student_phone} onChange={(event) => setStudentDraft({ ...studentDraft, student_phone: event.target.value })} placeholder="Phone number" className={inputClass} /></label><label className={labelClass}>Parent name<input required value={studentDraft.parent_name} onChange={(event) => setStudentDraft({ ...studentDraft, parent_name: event.target.value })} placeholder="Parent / guardian name" className={inputClass} /></label><label className={labelClass}>Parent phone<input required type="tel" value={studentDraft.parent_phone} onChange={(event) => setStudentDraft({ ...studentDraft, parent_phone: event.target.value })} placeholder="Parent phone number" className={inputClass} /></label><label className={labelClass}>Class<select value={studentDraft.class_level} onChange={(event) => { const level = event.target.value; const first = batches.find((batch) => batch.class_level === Number(level) && batch.status === "active"); setStudentDraft({ ...studentDraft, class_level: level, batch_id: first?.id ?? "" }); }} className={inputClass}>{[6, 7, 8, 9, 10].map((level) => <option key={level} value={level}>Class {level}</option>)}</select></label><label className={labelClass}>Batch<select required value={studentDraft.batch_id} onChange={(event) => setStudentDraft({ ...studentDraft, batch_id: event.target.value })} className={inputClass}><option value="">Select batch</option>{batchesForStudentClass.map((batch) => <option key={batch.id} value={batch.id}>{batch.name} · {timeLabel(batch.start_time)}</option>)}</select></label></div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2"><label className={labelClass}>Student name<input required autoFocus value={studentDraft.name} onChange={(event) => setStudentDraft({ ...studentDraft, name: event.target.value })} placeholder="Full name" className={inputClass} /></label><label className={labelClass}>Student phone <span className="font-normal text-slate-400">(optional)</span><input type="tel" value={studentDraft.student_phone} onChange={(event) => setStudentDraft({ ...studentDraft, student_phone: event.target.value })} placeholder="Phone number" className={inputClass} /></label><label className={labelClass}>Parent name<input required value={studentDraft.parent_name} onChange={(event) => setStudentDraft({ ...studentDraft, parent_name: event.target.value })} placeholder="Parent / guardian name" className={inputClass} /></label><label className={labelClass}>Parent phone<input required type="tel" value={studentDraft.parent_phone} onChange={(event) => setStudentDraft({ ...studentDraft, parent_phone: event.target.value })} placeholder="Parent phone number" className={inputClass} /></label><label className={labelClass}>Class<select value={studentDraft.class_level} onChange={(event) => { const level = event.target.value; const first = batches.find((batch) => batch.class_level === Number(level) && batch.status === "active"); setStudentDraft({ ...studentDraft, class_level: level, batch_id: first?.id ?? "" }); }} className={inputClass}>{[6, 7, 8, 9, 10].map((level) => <option key={level} value={level}>Class {level}</option>)}</select></label><label className={labelClass}>Batch<select required value={studentDraft.batch_id} onChange={(event) => setStudentDraft({ ...studentDraft, batch_id: event.target.value })} className={inputClass}><option value="">Select batch</option>{batchesForStudentClass.map((batch) => <option key={batch.id} value={batch.id}>{batch.name} · {timeLabel(batch.start_time)}</option>)}</select></label><label className={labelClass}>Monthly fee (₹) <span className="font-normal text-slate-400">(optional)</span><input type="number" min="0" step="0.01" value={studentDraft.monthly_fee} onChange={(event) => setStudentDraft({ ...studentDraft, monthly_fee: event.target.value })} placeholder="Leave blank if not set" className={inputClass} /></label></div>
           {!batchesForStudentClass.length && <p className="mt-3 text-xs text-amber-700 dark:text-amber-300">There is no active batch for this class. Create one first or choose another class.</p>}
           <p className="mt-4 rounded-xl bg-indigo-50 px-4 py-3 text-xs leading-5 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200">A short enrolment ID (SC-####) will be generated automatically when this student is saved.</p>
           {error && <p role="alert" className="mt-4 text-sm font-medium text-rose-600">{error}</p>}<div className="mt-7 flex gap-3"><button disabled={saving || !batchesForStudentClass.length} className={"flex-1 " + primaryButton}>{saving ? "Saving…" : editingStudentId ? "Save student" : "Add student"}</button><button type="button" onClick={() => setStudentModal(false)} className={secondaryButton}>Cancel</button></div>
