@@ -14,8 +14,8 @@ const panel = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:b
 const input = "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-900 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
 const primary = "inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200";
-const localDateValue = (date = new Date()) => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
-const displayDate = (value: string) => value ? new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
+const localDateValue = (date = new Date()) => new Date(date.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+const displayDate = (value: string) => { const parts = value.split("-"); return parts.length === 3 ? parts[2] + "/" + parts[1] : value; };
 const whatsappNumber = (value: string) => { const digits = (value || "").replace(/\D/g, ""); return digits.length === 10 ? "91" + digits : digits.length === 12 && digits.startsWith("91") ? digits : ""; };
 const statusLabel = (status: AttendanceStatus) => status === "present" ? "Present" : status === "absent" ? "Absent" : "Late";
 
