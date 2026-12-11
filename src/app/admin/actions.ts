@@ -251,7 +251,8 @@ export async function assignExistingPaymentToInstallment(formData: FormData) {
   const { data: payment, error: paymentError } = await supabase.from("payments")
     .select("id, student_id, amount, installment_id, confirmed_at").eq("id", paymentId).eq("owner_id", ownerId).single();
   if (paymentError || !payment) throw new Error("Previous payment not found.");
-  if (!payment.confirmed_at) throw new Error("Only confirmed payments can be allocated.");\n  if (payment.installment_id) throw new Error("This payment has already been allocated.");
+  if (!payment.confirmed_at) throw new Error("Only confirmed payments can be allocated.");
+  if (payment.installment_id) throw new Error("This payment has already been allocated.");
 
   const { data: installment, error: installmentError } = await supabase.from("fee_installments")
     .select("id, amount, student_fee_plans!inner(student_id)")
