@@ -44,7 +44,8 @@ export default function TestsPage() {
     if (batchError) setError(batchError.message);
     if (testError) setError(testError.message);
     setBatches((batchRows || []) as Batch[]);
-    setTests((testRows || []) as TestRow[]);\n    setCoachingName(settings?.coaching_name?.trim() || "your coaching class");
+    setTests((testRows || []) as TestRow[]);
+    setCoachingName(settings?.coaching_name?.trim() || "your coaching class");
     setLoading(false);
   }, [supabase]);
   useEffect(() => { void load(); }, [load]);
