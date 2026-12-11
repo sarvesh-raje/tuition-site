@@ -4,7 +4,8 @@ export const metadata: Metadata = {
   title: { default: "mv² | Mathematics", template: "%s | mv²" },
   description: "Mathematics coaching with Mr. Vivekanand Suryawanshi.",
   applicationName: "mv²",
-  manifest: "/manifest.webmanifest"
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/logo.png", shortcut: "/logo.png", apple: "/logo.png" }
 };
 export const viewport: Viewport = { themeColor: "#17145b", width: "device-width", initialScale: 1 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
