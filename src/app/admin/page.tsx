@@ -13,6 +13,7 @@ export default async function AdminHome() {
   ]);
   const links = [
     ["Batches", "Manage classes, timings and monthly fees", "/admin/batches"],
+    ["Students", "Add students and parent contact details", "/admin/students"],
     ["Attendance", "Record daily student attendance", "/admin/attendance"],
     ["Fees", "Review and record fee payments", "/admin/fees"],
     ["Settings", "Update coaching details and contact number", "/admin/settings"]
