@@ -94,7 +94,7 @@ export async function markAttendance(formData: FormData) {
   const date = String(formData.get("date") || new Date().toISOString().slice(0, 10));
   const studentId = String(formData.get("student_id") || "");
   const status = String(formData.get("status") || "");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !studentId || !["present", "absent", "late"].includes(status)) throw new Error("Choose a valid date, student and attendance status.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !studentId || !["present", "absent", "late"].includes(status)) throw new Error("Choose a valid date, student and attendance status.");
   const { error } = await supabase.from("attendance").upsert(
     { owner_id: ownerId, student_id: studentId, date, status },
     { onConflict: "student_id,date" }
@@ -114,7 +114,7 @@ export async function recordPayment(formData: FormData) {
     note: String(formData.get("note") || "").trim(),
     confirmed_at: new Date().toISOString()
   };
-  if (!payload.student_id || !Number.isFinite(payload.amount) || payload.amount <= 0 || !/^\\d{4}-\\d{2}-01$/.test(payload.month)) throw new Error("Choose a student, valid amount and fee month.");
+  if (!payload.student_id || !Number.isFinite(payload.amount) || payload.amount <= 0 || !/^\d{4}-\d{2}-01$/.test(payload.month)) throw new Error("Choose a student, valid amount and fee month.");
   const { error } = await supabase.from("payments").insert(payload);
   if (error) throw new Error(error.message);
   revalidatePath("/admin"); revalidatePath("/admin/fees");
@@ -130,7 +130,7 @@ export async function updatePayment(formData: FormData) {
     method: String(formData.get("method") || "Cash"),
     note: String(formData.get("note") || "").trim()
   };
-  if (!id || !payload.student_id || !Number.isFinite(payload.amount) || payload.amount <= 0 || !/^\\d{4}-\\d{2}-01$/.test(payload.month)) throw new Error("Choose a student, valid amount and fee month.");
+  if (!id || !payload.student_id || !Number.isFinite(payload.amount) || payload.amount <= 0 || !/^\d{4}-\d{2}-01$/.test(payload.month)) throw new Error("Choose a student, valid amount and fee month.");
   const { error } = await supabase.from("payments").update(payload).eq("id", id).eq("owner_id", ownerId);
   if (error) throw new Error(error.message);
   revalidatePath("/admin"); revalidatePath("/admin/fees");
@@ -157,7 +157,7 @@ export async function confirmFeePayment(formData: FormData): Promise<string> {
   const month = String(formData.get("month") || "");
   const method = String(formData.get("method") || "Cash");
   const note = String(formData.get("note") || "").trim();
-  if (!studentId || !Number.isFinite(amount) || amount <= 0 || !/^\\d{4}-\\d{2}-01$/.test(month)) {
+  if (!studentId || !Number.isFinite(amount) || amount <= 0 || !/^\d{4}-\d{2}-01$/.test(month)) {
     throw new Error("Choose a student, valid amount and fee month.");
   }
   if (!["Cash", "Bank transfer", "UPI (received separately)", "Other"].includes(method)) {
