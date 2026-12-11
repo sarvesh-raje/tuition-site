@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { confirmFeePayment } from "./actions";
 
@@ -85,7 +86,7 @@ export default function FeesManagement({ batches, students, payments, settings, 
     });
   }
 
-  return <section className="mt-6 space-y-5">
+  return <main className="min-h-screen px-5 pb-20 pt-7 sm:px-8"><div className="mx-auto max-w-5xl"><header className="flex items-center justify-between gap-3"><Link href="/admin" className="flex items-center gap-3"><span className="brand-mark">mv<sup>2</sup></span><span><span className="block text-sm font-extrabold text-slate-950">mv²</span><span className="block text-[10px] font-bold tracking-widest text-slate-400">TEACHER WORKSPACE</span></span></Link><Link href="/admin" className="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">← Dashboard</Link></header><div className="mt-9"><p className="section-eyebrow">MANAGEMENT</p><h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Fees &amp; payments</h1><p className="mt-2 text-sm text-slate-500">Track monthly collections and confirm money received by the teacher.</p></div><nav className="mt-6 flex gap-2 overflow-x-auto pb-2">{[["batches","Batches"],["students","Students"],["attendance","Attendance"],["fees","Fees"],["settings","Settings"]].map(([key,value])=><Link key={key} href={"/admin/"+key} className={"shrink-0 rounded-full px-4 py-2 text-xs font-bold "+(key==="fees"?"bg-indigo-700 text-white":"border border-slate-200 bg-white text-slate-600")}>{value}</Link>)}</nav><section className="mt-6 space-y-5">
     <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div><p className="section-eyebrow">MONTHLY COLLECTION</p><h2 className="mt-2 text-2xl font-black text-slate-950">{monthTitle(month)}</h2><p className="mt-1 text-sm text-slate-500">Review fees batch by batch. Only confirmed payments count as collected.</p></div>
@@ -132,5 +133,5 @@ export default function FeesManagement({ batches, students, payments, settings, 
       </form>
     </div>}
     <footer className="border-t border-slate-200 pt-6 text-center text-xs text-slate-400">Designed &amp; created by Sarvesh Raje</footer>
-  </section>;
+  </section></div></main>;
 }
