@@ -54,7 +54,7 @@ export async function saveStudent(formData: FormData) {
   if (!payload.name || !payload.enrolment_id) throw new Error("Enter a valid student name and enrolment ID.");
   const { error } = await supabase.from("students").insert(payload);
   if (error) throw new Error(error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/fees");
+  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/payments");
 }
 
 export async function updateStudent(formData: FormData) {
@@ -71,7 +71,7 @@ export async function updateStudent(formData: FormData) {
   if (!id || !payload.name || !payload.enrolment_id) throw new Error("Enter a valid student name and enrolment ID.");
   const { error } = await supabase.from("students").update(payload).eq("id", id).eq("owner_id", ownerId);
   if (error) throw new Error(error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/fees");
+  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/payments");
 }
 
 export async function archiveStudent(formData: FormData) {
