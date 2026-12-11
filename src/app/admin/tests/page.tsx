@@ -93,8 +93,13 @@ export default function TestsPage() {
     const { error: saveError } = rows.length
       ? await supabase.from("test_results").upsert(rows, { onConflict: "test_id,student_id" })
       : { error: null };
+    if (saveError) { setSaving(false); setError(saveError.message); return; }
+    const blankIds = students.filter((student) => results[student.id] === undefined || results[student.id] === "").map((student) => student.id);
+    if (blankIds.length) {
+      const { error: clearError } = await supabase.from("test_results").delete().eq("test_id", selected.id).in("student_id", blankIds);
+      if (clearError) { setSaving(false); setError("Marks were saved, but cleared entries could not be removed: " + clearError.message); return; }
+    }
     setSaving(false);
-    if (saveError) { setError(saveError.message); return; }
     setNotice("Results saved for " + rows.length + " students.");
   }
 
