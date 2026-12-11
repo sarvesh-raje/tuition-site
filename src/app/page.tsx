@@ -34,7 +34,7 @@ export default async function Home() {
           <div className="relative z-10 max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold tracking-wide text-indigo-100 backdrop-blur"><span className="h-2 w-2 rounded-full bg-emerald-300" /> BUILD STRONG FOUNDATIONS</span>
             <h1 className="mt-7 text-5xl font-black leading-[1.02] tracking-[-.055em] sm:text-7xl">Maths made<br/><span className="text-indigo-200">clear.</span> Confidence<br/>that lasts.</h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-indigo-100 sm:text-lg">{settings?.tagline || "Understand the why. Master the how. Make every concept count."}</p>
+            <p className="mt-6 max-w-lg text-base leading-7 text-indigo-100 sm:text-lg">{settings?.tagline || "Maths, made clear."}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {phone ? <><a className="rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-indigo-950 shadow-lg transition hover:-translate-y-0.5" href={`tel:${phone}`}>Call the teacher <span aria-hidden="true">↗</span></a><a className="rounded-xl border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20" href={`https://wa.me/${phone}?text=${whatsappText}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a></> : <p className="text-sm text-indigo-200">Contact details will be available here soon.</p>}
             </div>
