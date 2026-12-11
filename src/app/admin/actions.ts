@@ -149,31 +149,6 @@ export async function updateSettings(formData: FormData) {
   revalidatePath("/"); revalidatePath("/admin"); revalidatePath("/admin/settings");
 }
 
-export async function confirmFeePayment(formData: FormData): Promise<string> {
-  const { supabase, ownerId } = await ownerClient();
-  const studentId = String(formData.get("student_id") || "");
-  const amount = Number(formData.get("amount") || 0);
-  const month = String(formData.get("month") || "");
-  const method = String(formData.get("method") || "Cash");
-  const note = String(formData.get("note") || "").trim();
-  if (!studentId || !Number.isFinite(amount) || amount <= 0 || !/^\d{4}-\d{2}-01$/.test(month)) {
-    throw new Error("Choose a student, valid amount and fee month.");
-  }
-  if (!["Cash", "Bank transfer", "UPI (received separately)", "Other"].includes(method)) {
-    throw new Error("Choose a valid payment method.");
-  }
-  const receiptToken = crypto.randomUUID();
-  const { data, error } = await supabase.from("payments").insert({
-    owner_id: ownerId, student_id: studentId, amount, month, method, note,
-    receipt_token: receiptToken, confirmed_at: new Date().toISOString()
-  }).select("receipt_token").single();
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin");
-  revalidatePath("/admin/fees");
-  return data.receipt_token;
-}
-
-
 export async function saveStudentFeePlan(formData: FormData) {
   const { supabase, ownerId } = await ownerClient();
   const studentId = String(formData.get("student_id") || "");
