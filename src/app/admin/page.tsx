@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import BrandLogo from "@/components/brand-logo";
 
 export const dynamic = "force-dynamic";
-const todayInIndia=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const todayInIndia=()=>new Date(Date.now()+330*60_000).toISOString().slice(0,10);
 
 export default async function AdminHome(){
  const supabase=await createClient();
