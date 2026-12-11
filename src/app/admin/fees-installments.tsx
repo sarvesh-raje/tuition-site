@@ -19,7 +19,7 @@ export default function FeesManagement({batches,students,payments,settings,plans
  const [error,setError]=useState(""),[notice,setNotice]=useState(""),[token,setToken]=useState(""),[receiptStudent,setReceiptStudent]=useState<R|null>(null),[busy,start]=useTransition();
  const active=students.filter(s=>s.is_active!==false&&s.batch_id);
  const configured=new Set(plans.map(p=>p.student_id));
- const rows=useMemo(()=>plans.flatMap(plan=>{
+ const rows=useMemo<R[]>(()=>plans.flatMap(plan=>{
   const student=students.find(s=>s.id===plan.student_id&&s.is_active!==false),batch=student&&batches.find(b=>b.id===student.batch_id);
   if(!student||!batch)return [];
   return installments.filter(i=>i.fee_plan_id===plan.id).sort((a,b)=>a.installment_number-b.installment_number).map(i=>{
