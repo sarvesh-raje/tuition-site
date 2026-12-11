@@ -10,7 +10,6 @@ type ResultRow = { id?: string; student_id: string; marks_obtained: number };
 const field = "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
 const primary = "inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700";
-const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
 const phone = (value: string) => { const digits = (value || "").replace(/\\D/g, ""); return digits.length === 10 ? "91" + digits : digits.length === 12 && digits.startsWith("91") ? digits : ""; };
 
 export default function TestsPage() {
@@ -22,8 +21,8 @@ export default function TestsPage() {
   const [batchId, setBatchId] = useState("");
   const [testId, setTestId] = useState("");
   const [title, setTitle] = useState("");
-  const [testDate, setTestDate] = useState(today());
-  const [maxMarks, setMaxMarks] = useState("100");
+  const [testDate, setTestDate] = useState("");
+  const [maxMarks, setMaxMarks] = useState("");
   const [ownerId, setOwnerId] = useState("");
   const [coachingName, setCoachingName] = useState("your coaching class");
   const [loading, setLoading] = useState(true);
