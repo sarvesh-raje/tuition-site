@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import ReceiptActions from "./receipt-actions";
+import BrandLogo from "@/components/brand-logo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Payment receipt" };
@@ -36,7 +37,7 @@ export default async function PublicReceipt({ params }: { params: Promise<{ toke
   return <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 sm:py-14">
     <article className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 print:max-w-none print:border-0 print:p-0 print:shadow-none">
       <div className="flex items-start justify-between gap-4 border-b border-dashed border-slate-200 pb-6">
-        <div><span className="brand-mark">mv<sup>2</sup></span><h1 className="mt-4 text-2xl font-black tracking-tight text-slate-950">{receipt.coaching_name}</h1><p className="mt-1 text-sm text-slate-500">Payment receipt</p></div>
+        <div><BrandLogo name={receipt.coaching_name} size="large" /><p className="mt-4 text-sm text-slate-500">Payment receipt</p></div>
         <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">PAID</span>
       </div>
       <div className="py-7"><p className="text-xs font-bold uppercase tracking-[.16em] text-slate-400">Receipt number</p><p className="mt-1 text-lg font-extrabold tracking-wide text-slate-900">{receipt.receipt_number}</p><p className="mt-5 text-4xl font-black tracking-tight text-indigo-800">{money(Number(receipt.amount))}</p><p className="mt-1 text-sm text-slate-500">Payment received</p></div>
