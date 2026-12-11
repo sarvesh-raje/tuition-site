@@ -12,7 +12,7 @@ export default async function AdminHome() {
     supabase.from("settings").select("coaching_name,teacher_name").eq("owner_id", user.id).maybeSingle()
   ]);
   const links = [
-    ["Batches", "Manage classes, timings and monthly fees", "/admin/batches"],
+    ["Batches", "Manage classes and timings", "/admin/batches"],
     ["Students", "Add, edit, archive and restore student records", "/admin/students"],
     ["Attendance", "Record and review attendance by date", "/admin/attendance"],
     ["Fees", "Review, record and correct fee payments", "/admin/fees"],
