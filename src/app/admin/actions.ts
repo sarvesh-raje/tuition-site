@@ -23,19 +23,20 @@ export async function saveBatch(formData: FormData) {
     start_time: String(formData.get("start_time") || ""),
     end_time: String(formData.get("end_time") || ""),
     monthly_fee: Number(formData.get("monthly_fee") || 0),
-    status: String(formData.get("status") || "active")
+    ...(id ? {} : { status: "active" })
   };
   if (!payload.name || !payload.days.length || !payload.start_time || !payload.end_time) throw new Error("Complete all required batch fields.");
+  if (payload.end_time <= payload.start_time) throw new Error("End time must be later than start time.");
   const result = id
-    ? await supabase.from("batches").update(payload).eq("id", id)
+    ? await supabase.from("batches").update(payload).eq("id", id).eq("owner_id", ownerId)
     : await supabase.from("batches").insert(payload);
   if (result.error) throw new Error(result.error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/batches");
+  revalidatePath("/admin"); revalidatePath("/admin/batches"); revalidatePath("/admin/students");
 }
 
 export async function archiveBatch(formData: FormData) {
-  const { supabase } = await ownerClient();
-  const { error } = await supabase.from("batches").update({ status: "archived" }).eq("id", String(formData.get("id")));
+  const { supabase, ownerId } = await ownerClient();
+  const { error } = await supabase.from("batches").update({ status: "archived" }).eq("id", String(formData.get("id"))).eq("owner_id", ownerId);
   if (error) throw new Error(error.message);
   revalidatePath("/admin"); revalidatePath("/admin/batches");
 }
@@ -54,6 +55,37 @@ export async function saveStudent(formData: FormData) {
   if (!payload.name || !payload.enrolment_id) throw new Error("Student name and enrolment ID are required.");
   const { error } = await supabase.from("students").insert(payload);
   if (error) throw new Error(error.message);
+  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/fees");
+}
+
+export async function updateStudent(formData: FormData) {
+  const { supabase, ownerId } = await ownerClient();
+  const id = String(formData.get("id") || "");
+  const payload = {
+    enrolment_id: String(formData.get("enrolment_id") || "").trim(),
+    name: String(formData.get("name") || "").trim(),
+    student_phone: String(formData.get("student_phone") || "").trim(),
+    parent_name: String(formData.get("parent_name") || "").trim(),
+    parent_phone: String(formData.get("parent_phone") || "").trim(),
+    batch_id: String(formData.get("batch_id") || "") || null
+  };
+  if (!id || !payload.name || !payload.enrolment_id) throw new Error("Student name and enrolment ID are required.");
+  const { error } = await supabase.from("students").update(payload).eq("id", id).eq("owner_id", ownerId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/fees");
+}
+
+export async function archiveStudent(formData: FormData) {
+  const { supabase, ownerId } = await ownerClient();
+  const { error } = await supabase.from("students").update({ is_active: false }).eq("id", String(formData.get("id"))).eq("owner_id", ownerId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance");
+}
+
+export async function restoreStudent(formData: FormData) {
+  const { supabase, ownerId } = await ownerClient();
+  const { error } = await supabase.from("students").update({ is_active: true }).eq("id", String(formData.get("id"))).eq("owner_id", ownerId);
+  if (error) throw new Error(error.message);
   revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance");
 }
 
@@ -62,7 +94,7 @@ export async function markAttendance(formData: FormData) {
   const date = String(formData.get("date") || new Date().toISOString().slice(0, 10));
   const studentId = String(formData.get("student_id") || "");
   const status = String(formData.get("status") || "");
-  if (!studentId || !["present", "absent", "late"].includes(status)) throw new Error("Choose a student and attendance status.");
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !studentId || !["present", "absent", "late"].includes(status)) throw new Error("Choose a valid date, student and attendance status.");
   const { error } = await supabase.from("attendance").upsert(
     { owner_id: ownerId, student_id: studentId, date, status },
     { onConflict: "student_id,date" }
@@ -82,8 +114,24 @@ export async function recordPayment(formData: FormData) {
     note: String(formData.get("note") || "").trim(),
     confirmed_at: new Date().toISOString()
   };
-  if (!payload.student_id || payload.amount <= 0 || !payload.month) throw new Error("Choose a student, amount and fee month.");
+  if (!payload.student_id || !Number.isFinite(payload.amount) || payload.amount <= 0 || !/^\\d{4}-\\d{2}-01$/.test(payload.month)) throw new Error("Choose a student, valid amount and fee month.");
   const { error } = await supabase.from("payments").insert(payload);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin"); revalidatePath("/admin/fees");
+}
+
+export async function updatePayment(formData: FormData) {
+  const { supabase, ownerId } = await ownerClient();
+  const id = String(formData.get("id") || "");
+  const payload = {
+    student_id: String(formData.get("student_id") || ""),
+    amount: Number(formData.get("amount") || 0),
+    month: String(formData.get("month") || ""),
+    method: String(formData.get("method") || "Cash"),
+    note: String(formData.get("note") || "").trim()
+  };
+  if (!id || !payload.student_id || !Number.isFinite(payload.amount) || payload.amount <= 0 || !/^\\d{4}-\\d{2}-01$/.test(payload.month)) throw new Error("Choose a student, valid amount and fee month.");
+  const { error } = await supabase.from("payments").update(payload).eq("id", id).eq("owner_id", ownerId);
   if (error) throw new Error(error.message);
   revalidatePath("/admin"); revalidatePath("/admin/fees");
 }
