@@ -40,7 +40,7 @@ export default function FeesManagement({ batches, students, payments, settings, 
     .filter((student) => batchId === "all" || student.batch_id === batchId)
     .flatMap((student) => {
       const batch = batches.find((item) => item.id === student.batch_id && item.status === "active");
-      if (!batch) return [];
+      if (!batch || Number(batch.monthly_fee) <= 0) return [];
       const studentPayments = payments.filter((payment) => payment.student_id === student.id && String(payment.month).slice(0, 10) === month);
       const collected = studentPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
       const latestPayment = studentPayments[0] ?? null;
