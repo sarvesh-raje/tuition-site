@@ -168,8 +168,12 @@ export async function saveStudentFeePlan(formData: FormData) {
   const allocated = installments.reduce((sum, item) => sum + item.amount, 0);
   if (Math.abs(allocated - totalFee) > 0.01) throw new Error("Installment amounts must add up to the total fee.");
 
-  const { data: existing } = await supabase.from("student_fee_plans")
+  if (installments.some((item, index) => index > 0 && item.due_date < installments[index - 1].due_date)) {
+    throw new Error("Set installment due dates in chronological order.");
+  }
+  const { data: existing, error: existingPlanError } = await supabase.from("student_fee_plans")
     .select("id").eq("student_id", studentId).eq("owner_id", ownerId).maybeSingle();
+  if (existingPlanError) throw new Error(existingPlanError.message);
   if (existing) {
     const { data: existingInstallments, error: existingError } = await supabase.from("fee_installments")
       .select("id").eq("fee_plan_id", existing.id).eq("owner_id", ownerId);
