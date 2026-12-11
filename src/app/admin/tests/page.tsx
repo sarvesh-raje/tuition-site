@@ -11,7 +11,7 @@ const field = "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white 
 const primary = "inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700";
 const phone = (value: string) => { const digits = (value || "").replace(/\\D/g, ""); return digits.length === 10 ? "91" + digits : digits.length === 12 && digits.startsWith("91") ? digits : ""; };
-const dateLabel = (value: string) => value ? new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "";
+const dateLabel = (value: string) => { const parts = value.split("-"); return parts.length === 3 ? parts[2] + "/" + parts[1] : value; };
 
 export default function TestsPage() {
   const supabase = useMemo(() => createClient(), []);
