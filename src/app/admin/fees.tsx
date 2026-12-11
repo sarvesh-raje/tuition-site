@@ -17,6 +17,7 @@ const monthStep = (month: string, amount: number) => {
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-01";
 };
 const digits = (value: string) => value.replace(/\D/g, "");
+const whatsappNumber = (value: string) => { const number = digits(value); return number.length === 10 ? "91" + number : number; };
 
 export default function FeesManagement({ batches, students, payments, settings, initialMonth }: {
   batches: Row[]; students: Row[]; payments: Row[]; settings: Row | null; initialMonth: string;
@@ -52,17 +53,18 @@ export default function FeesManagement({ batches, students, payments, settings, 
   const paidRows = rows.filter((row) => row.paid);
   const pendingRows = rows.filter((row) => !row.paid);
   const coachingName = settings?.coaching_name || "Coaching";
+  const teacherPhoneRaw = settings?.teacher_phone || "";
 
   function reminderLink(row: Row) {
     const parent = row.student.parent_name || "Parent";
-    const text = `Namaste ${parent}, ${row.student.name}'s fee of ${money(row.fee)} for ${monthTitle(month)} is pending. Please pay to ${settings?.teacher_phone || "the teacher"} and tell us on WhatsApp. - ${coachingName}`;
-    return `https://wa.me/${digits(row.student.parent_phone || "")}?text=${encodeURIComponent(text)}`;
+    const text = `Namaste ${parent}, ${row.student.name}'s fee of ${money(row.fee)} for ${monthTitle(month)} is pending. Please pay to ${teacherPhoneRaw} and tell us on WhatsApp. - ${coachingName}`;
+    return `https://wa.me/${whatsappNumber(row.student.parent_phone || "")}?text=${encodeURIComponent(text)}`;
   }
 
   function receiptLink(token: string, student: Row) {
     const url = `${window.location.origin}/receipt/${token}`;
     const text = `Namaste, ${student.name}'s fee receipt from ${coachingName}: ${url}`;
-    return `https://wa.me/${digits(student.parent_phone || "")}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${whatsappNumber(student.parent_phone || "")}?text=${encodeURIComponent(text)}`;
   }
 
   function openConfirm(row: Row) {
@@ -101,7 +103,7 @@ export default function FeesManagement({ batches, students, payments, settings, 
       <label className={"mt-5 block max-w-sm " + label}>Filter by batch<select value={batchId} onChange={(event) => setBatchId(event.target.value)} className={field}><option value="all">All active batches</option>{activeBatches.map((batch) => <option key={batch.id} value={batch.id}>{batch.name} · Class {batch.class_level}</option>)}</select></label>
     </div>
 
-    {notice && <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-800">{notice}</p>{receiptToken && receiptStudent && digits(receiptStudent.parent_phone || "") && <button type="button" className="mt-3 inline-flex rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white" onClick={() => window.open(receiptLink(receiptToken, receiptStudent), "_blank", "noopener,noreferrer")}>Send receipt on WhatsApp ↗</button>}{receiptToken && receiptStudent && !digits(receiptStudent.parent_phone || "") && <p className="mt-2 text-xs text-emerald-800">Add a parent phone number to send the receipt.</p>}</div>}
+    {notice && <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-800">{notice}</p>{receiptToken && receiptStudent && whatsappNumber(receiptStudent.parent_phone || "") && <button type="button" className="mt-3 inline-flex rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white" onClick={() => window.open(receiptLink(receiptToken, receiptStudent), "_blank", "noopener,noreferrer")}>Send receipt on WhatsApp ↗</button>}{receiptToken && receiptStudent && !digits(receiptStudent.parent_phone || "") && <p className="mt-2 text-xs text-emerald-800">Add a parent phone number to send the receipt.</p>}</div>}
     {error && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>}
 
     <div className="grid gap-5 lg:grid-cols-2">
@@ -109,8 +111,8 @@ export default function FeesManagement({ batches, students, payments, settings, 
         <div className="flex items-center justify-between"><h2 className="text-lg font-extrabold text-slate-950">Pending</h2><span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">{pendingRows.length}</span></div>
         <div className="mt-4 space-y-3">{pendingRows.length ? pendingRows.map((row) => <article key={row.student.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
           <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-bold text-slate-900">{row.student.name}</h3><p className="mt-1 text-xs text-slate-500">{row.batch.name} · Class {row.batch.class_level}</p><p className="mt-2 text-sm font-bold text-slate-800">{money(row.balance)} due</p>{row.collected > 0 && <p className="mt-1 text-xs text-slate-500">{money(row.collected)} received so far</p>}</div><span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-extrabold uppercase text-amber-800">{row.collected > 0 ? "Part paid" : "Pending"}</span></div>
-          <div className="mt-4 grid grid-cols-2 gap-2"><a href={digits(row.student.parent_phone || "") ? reminderLink(row) : undefined} target="_blank" rel="noreferrer" aria-disabled={!digits(row.student.parent_phone || "")} className="rounded-xl border border-indigo-200 bg-white px-3 py-3 text-center text-xs font-bold text-indigo-700 aria-disabled:pointer-events-none aria-disabled:opacity-40">Remind ↗</a><button type="button" onClick={() => openConfirm(row)} className={button + " px-2 py-3 text-xs"}>Confirm payment</button></div>
-          {!digits(row.student.parent_phone || "") && <p className="mt-2 text-[11px] text-slate-400">Add a parent phone number to send a reminder.</p>}
+          <div className="mt-4 grid grid-cols-2 gap-2"><a href={whatsappNumber(row.student.parent_phone || "") && digits(teacherPhoneRaw) ? reminderLink(row) : undefined} target="_blank" rel="noreferrer" aria-disabled={!digits(row.student.parent_phone || "")} className="rounded-xl border border-indigo-200 bg-white px-3 py-3 text-center text-xs font-bold text-indigo-700 aria-disabled:pointer-events-none aria-disabled:opacity-40">Remind ↗</a><button type="button" onClick={() => openConfirm(row)} className={button + " px-2 py-3 text-xs"}>Confirm payment</button></div>
+          {!digits(row.student.parent_phone || "") && <p className="mt-2 text-[11px] text-slate-400">Add the parent and teacher phone numbers in their records/settings to send a reminder.</p>}
         </article>) : <p className="rounded-2xl border border-dashed border-slate-300 p-7 text-center text-sm text-slate-500">No pending fees for this batch and month.</p>}</div>
       </section>
 
