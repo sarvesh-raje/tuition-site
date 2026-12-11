@@ -240,3 +240,35 @@ export async function confirmInstallmentPayment(formData: FormData): Promise<str
   revalidatePath("/admin/fees");
   return data.receipt_token;
 }
+
+
+export async function assignExistingPaymentToInstallment(formData: FormData) {
+  const { supabase, ownerId } = await ownerClient();
+  const paymentId = String(formData.get("payment_id") || "");
+  const installmentId = String(formData.get("installment_id") || "");
+  if (!paymentId || !installmentId) throw new Error("Choose a payment and its matching installment.");
+
+  const { data: payment, error: paymentError } = await supabase.from("payments")
+    .select("id, student_id, amount, installment_id").eq("id", paymentId).eq("owner_id", ownerId).single();
+  if (paymentError || !payment) throw new Error("Previous payment not found.");
+  if (payment.installment_id) throw new Error("This payment has already been allocated.");
+
+  const { data: installment, error: installmentError } = await supabase.from("fee_installments")
+    .select("id, amount, student_fee_plans!inner(student_id)")
+    .eq("id", installmentId).eq("owner_id", ownerId).single();
+  if (installmentError || !installment) throw new Error("Installment not found.");
+  const plan = installment.student_fee_plans as unknown as { student_id: string };
+  if (plan.student_id !== payment.student_id) throw new Error("A payment can only be allocated to the same student's installment.");
+
+  const { data: receivedRows, error: receivedError } = await supabase.from("payments")
+    .select("amount").eq("owner_id", ownerId).eq("installment_id", installmentId);
+  if (receivedError) throw new Error(receivedError.message);
+  const alreadyReceived = (receivedRows || []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const remaining = Math.max(0, Number(installment.amount) - alreadyReceived);
+  if (Number(payment.amount) > remaining + 0.01) throw new Error("This payment is larger than the installment's remaining balance. It has been left unallocated.");
+
+  const { error } = await supabase.from("payments").update({ installment_id: installmentId })
+    .eq("id", paymentId).eq("owner_id", ownerId).is("installment_id", null);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/fees");
+}
