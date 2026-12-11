@@ -9,8 +9,8 @@ h1,h2,h3,h4 { font-family: "Manrope", "DM Sans", ui-sans-serif, sans-serif; lett
 button,input,textarea,select { font: inherit; }
 a { -webkit-tap-highlight-color: transparent; }
 ::selection { background: #c7c3ff; color: #17134f; }
-.brand-mark { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: linear-gradient(145deg,#24205f,#5045dc 64%,#827bff); color: #fff; font-family: "Manrope",sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.09em; box-shadow: 0 9px 24px #29236c35; }
-.brand-mark sup { margin-left: 1px; font-size: 11px; line-height: 0; }
+.brand-mark { position: relative; display: inline-flex; align-items: flex-start; justify-content: center; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: linear-gradient(145deg,#24205f,#5045dc 64%,#827bff); color: #fff; font-family: "Manrope",sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.09em; box-shadow: 0 9px 24px #29236c35; }
+.brand-mark sup { position: relative; top: 5px; margin-left: 1px; font-size: 11px; line-height: 1; }
 .hero-panel { background: radial-gradient(ellipse at 82% 16%,#5d56e8 0%,transparent 37%), linear-gradient(118deg,#10112f 0%,#211e60 55%,#3832a4 100%); }
 .hero-orb { position: absolute; border: 1px solid #ffffff20; border-radius: 9999px; pointer-events: none; }
 .hero-orb-one { width: 390px; height: 390px; right: -95px; top: -135px; box-shadow: 0 0 0 36px #ffffff09,0 0 0 78px #ffffff06; }
