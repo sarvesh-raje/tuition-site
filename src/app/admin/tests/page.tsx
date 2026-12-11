@@ -114,7 +114,7 @@ export default function TestsPage() {
 
   function resultMessage(student: typeof withRanks[number]) {
     const batch = batches.find((item) => item.id === (selectedTest?.batch_id || batchId));
-    return "Namaste " + (student.parent_name || "Parent") + ", " + student.name + "'s result for " + (selectedTest?.title || "the test") + (batch ? " (" + batch.name + ")" : "") + ": " + student.marks + "/" + selectedTest?.max_marks + " (" + student.percentage?.toFixed(1) + "%). Rank: " + student.rank + ". - " + (typeof window !== "undefined" ? document.title.replace(" | mv²", "") : "Your teacher");
+    return "Namaste " + (student.parent_name || "Parent") + ", " + student.name + "'s result for " + (selectedTest?.title || "the test") + (batch ? " (" + batch.name + ")" : "") + ": " + student.marks + "/" + selectedTest?.max_marks + " (" + student.percentage?.toFixed(1) + "%). Rank: " + student.rank + ". - " + coachingName;
   }
   function sendResult(student: typeof withRanks[number]) {
     const number = phone(student.parent_phone);
