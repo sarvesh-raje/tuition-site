@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import BrandLogo from "@/components/brand-logo";
 export default function LoginPage() {
   const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   const router=useRouter();
@@ -13,7 +14,7 @@ export default function LoginPage() {
   return <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top_left,#e7e7ff,transparent_55%),#f5f6fb] px-5 py-10">
     <form onSubmit={submit} className="w-full max-w-[430px] rounded-[2rem] border border-white bg-white/95 p-7 shadow-[0_24px_80px_-30px_rgba(35,31,100,.28)] sm:p-10">
       <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#4840bd] transition hover:text-[#211b78]">← <span>Back to mv²</span></a>
-      <div className="mt-9 flex items-center gap-3"><span className="brand-mark">mv<sup>2</sup></span><div><p className="text-lg font-extrabold tracking-tight text-[#11132f]">mv²</p><p className="text-[10px] font-bold tracking-[.19em] text-[#727894]">MATHEMATICS</p></div></div>
+      <div className="mt-9 text-[#11132f]"><BrandLogo name="mv²" /></div>
       <p className="mt-9 text-[11px] font-extrabold uppercase tracking-[.2em] text-[#554bd4]">PRIVATE TEACHER PORTAL</p>
       <h1 className="mt-2 text-[2rem] font-extrabold leading-tight text-[#11132f]">Welcome back.</h1>
       <p className="mt-2 text-sm leading-6 text-[#626983]">Sign in to manage batches, attendance and fee records.</p>
