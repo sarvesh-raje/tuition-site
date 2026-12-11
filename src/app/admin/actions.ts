@@ -267,8 +267,8 @@ export async function assignExistingPaymentToInstallment(formData: FormData) {
   const remaining = Math.max(0, Number(installment.amount) - alreadyReceived);
   if (Number(payment.amount) > remaining + 0.01) throw new Error("This payment is larger than the installment's remaining balance. It has been left unallocated.");
 
-  const { error } = await supabase.from("payments").update({ installment_id: installmentId })
-    .eq("id", paymentId).eq("owner_id", ownerId).is("installment_id", null);
-  if (error) throw new Error(error.message);
+  const { data: updatedPayment, error } = await supabase.from("payments").update({ installment_id: installmentId })
+    .eq("id", paymentId).eq("owner_id", ownerId).is("installment_id", null).select("id").single();
+  if (error || !updatedPayment) throw new Error(error?.message || "This payment was already allocated.");
   revalidatePath("/admin/fees");
 }
