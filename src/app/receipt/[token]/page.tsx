@@ -16,7 +16,7 @@ type Receipt = {
 
 const money = (value: number) => "₹" + Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const monthName = (value: string) => new Date(value.slice(0, 10) + "T12:00:00").toLocaleDateString("en-IN", { month: "long" });
-const paidDate = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+const paidDate = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
 
 export default async function PublicReceipt({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
