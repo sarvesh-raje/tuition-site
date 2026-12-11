@@ -17,7 +17,7 @@ export default function LoginPage() {
       <div className="mt-9 text-[#11132f]"><BrandLogo name="mv²" /></div>
       <p className="mt-9 text-[11px] font-extrabold uppercase tracking-[.2em] text-[#554bd4]">PRIVATE TEACHER PORTAL</p>
       <h1 className="mt-2 text-[2rem] font-extrabold leading-tight text-[#11132f]">Welcome back.</h1>
-      <p className="mt-2 text-sm leading-6 text-[#626983]">Sign in to manage batches, attendance and fee records.</p>
+      <p className="mt-2 text-sm leading-6 text-[#626983]">Sign in to manage batches, attendance and payment records.</p>
       <label className="mt-8 block text-[13px] font-bold text-[#292e49]">Email address<input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="mt-2.5 w-full rounded-xl border border-[#dfe3ef] bg-[#fafbff] px-4 py-3.5 text-[15px] text-[#171a35] outline-none transition placeholder:text-[#a0a6ba] focus:border-[#7168ed] focus:bg-white focus:ring-4 focus:ring-[#7168ed]/10"/></label>
       <label className="mt-5 block text-[13px] font-bold text-[#292e49]">Password<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" className="mt-2.5 w-full rounded-xl border border-[#dfe3ef] bg-[#fafbff] px-4 py-3.5 text-[15px] text-[#171a35] outline-none transition placeholder:text-[#a0a6ba] focus:border-[#7168ed] focus:bg-white focus:ring-4 focus:ring-[#7168ed]/10"/></label>
       {error && <p role="alert" className="mt-4 rounded-xl border border-rose-100 bg-rose-50 p-3.5 text-sm font-medium text-rose-700">{error}</p>}
