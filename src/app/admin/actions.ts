@@ -173,3 +173,92 @@ export async function confirmFeePayment(formData: FormData): Promise<string> {
   revalidatePath("/admin/fees");
   return data.receipt_token;
 }
+
+
+export async function saveStudentFeePlan(formData: FormData) {
+  const { supabase, ownerId } = await ownerClient();
+  const studentId = String(formData.get("student_id") || "");
+  const totalFee = Number(formData.get("total_fee") || 0);
+  const count = Number(formData.get("installment_count") || 0);
+  if (!studentId || !Number.isFinite(totalFee) || totalFee <= 0 || !Number.isInteger(count) || count < 1 || count > 12) {
+    throw new Error("Enter a valid total fee and installment count.");
+  }
+  const installments = Array.from({ length: count }, (_, index) => ({
+    installment_number: index + 1,
+    amount: Number(formData.get("installment_amount_" + (index + 1)) || 0),
+    due_date: String(formData.get("installment_due_" + (index + 1)) || "")
+  }));
+  if (installments.some((item) => !Number.isFinite(item.amount) || item.amount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(item.due_date))) {
+    throw new Error("Enter a valid amount and due date for every installment.");
+  }
+  const allocated = installments.reduce((sum, item) => sum + item.amount, 0);
+  if (Math.abs(allocated - totalFee) > 0.01) throw new Error("Installment amounts must add up to the total fee.");
+
+  const { data: existing } = await supabase.from("student_fee_plans")
+    .select("id").eq("student_id", studentId).eq("owner_id", ownerId).maybeSingle();
+  if (existing) {
+    const { data: existingInstallments, error: existingError } = await supabase.from("fee_installments")
+      .select("id").eq("fee_plan_id", existing.id).eq("owner_id", ownerId);
+    if (existingError) throw new Error(existingError.message);
+    const installmentIds = (existingInstallments || []).map((item) => item.id);
+    if (installmentIds.length) {
+      const { count: paymentCount, error: paymentError } = await supabase.from("payments")
+        .select("id", { count: "exact", head: true }).eq("owner_id", ownerId).in("installment_id", installmentIds);
+      if (paymentError) throw new Error(paymentError.message);
+      if ((paymentCount || 0) > 0) throw new Error("This plan already has a confirmed payment. Its structure is locked to protect the payment history.");
+    }
+  }
+
+  const { data: plan, error: planError } = await supabase.from("student_fee_plans")
+    .upsert({ owner_id: ownerId, student_id: studentId, total_fee: totalFee, installment_count: count, updated_at: new Date().toISOString() }, { onConflict: "student_id,owner_id" })
+    .select("id").single();
+  if (planError) throw new Error(planError.message);
+
+  const { error: deleteError } = await supabase.from("fee_installments").delete()
+    .eq("fee_plan_id", plan.id).eq("owner_id", ownerId);
+  if (deleteError) throw new Error(deleteError.message);
+  const { error: insertError } = await supabase.from("fee_installments").insert(
+    installments.map((item) => ({ ...item, owner_id: ownerId, fee_plan_id: plan.id }))
+  );
+  if (insertError) throw new Error(insertError.message);
+  revalidatePath("/admin/fees");
+}
+
+export async function confirmInstallmentPayment(formData: FormData): Promise<string> {
+  const { supabase, ownerId } = await ownerClient();
+  const installmentId = String(formData.get("installment_id") || "");
+  const amount = Number(formData.get("amount") || 0);
+  const method = String(formData.get("method") || "Cash");
+  const note = String(formData.get("note") || "").trim();
+  if (!installmentId || !Number.isFinite(amount) || amount <= 0) throw new Error("Enter a valid payment amount.");
+  if (!["Cash", "Bank transfer", "UPI (received separately)", "Other"].includes(method)) throw new Error("Choose a valid payment method.");
+
+  const { data: installment, error: installmentError } = await supabase.from("fee_installments")
+    .select("id, owner_id, amount, due_date, fee_plan_id, student_fee_plans!inner(student_id)")
+    .eq("id", installmentId).eq("owner_id", ownerId).single();
+  if (installmentError || !installment) throw new Error("Installment not found.");
+  const { data: receivedRows, error: receivedError } = await supabase.from("payments")
+    .select("amount").eq("owner_id", ownerId).eq("installment_id", installmentId);
+  if (receivedError) throw new Error(receivedError.message);
+  const received = (receivedRows || []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const balance = Math.max(0, Number(installment.amount) - received);
+  if (amount > balance + 0.01) throw new Error("The amount is greater than the remaining installment balance.");
+  const studentRelation = installment.student_fee_plans as unknown as { student_id: string };
+  const dueDate = String(installment.due_date).slice(0, 10);
+  const receiptToken = crypto.randomUUID();
+  const { data, error } = await supabase.from("payments").insert({
+    owner_id: ownerId,
+    student_id: studentRelation.student_id,
+    installment_id: installmentId,
+    amount,
+    month: dueDate.slice(0, 7) + "-01",
+    method,
+    note,
+    receipt_token: receiptToken,
+    confirmed_at: new Date().toISOString()
+  }).select("receipt_token").single();
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin");
+  revalidatePath("/admin/fees");
+  return data.receipt_token;
+}
