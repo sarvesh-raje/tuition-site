@@ -11,7 +11,6 @@ type Payment = { id:string; student_id:string; amount:number; label:string; meth
 const field="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900";
 const button="rounded-xl bg-indigo-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50";
 const money=(n:number)=>"₹"+n.toLocaleString("en-IN",{maximumFractionDigits:2});
-const phone=(s:string|null)=>{const n=(s||"").replace(/\D/g,"");return n.length===10?"91"+n:n;};
 const date=(s:string)=>{const parts=s.slice(0,10).split("-");return parts.length===3?parts[2]+"/"+parts[1]:s;};
 export default function PaymentsClient({students,batches,payments}:{students:Student[];batches:Batch[];payments:Payment[]}) {
  const router=useRouter(); const [selected,setSelected]=useState(""); const [amount,setAmount]=useState(""); const [label,setLabel]=useState("Fees"); const [method,setMethod]=useState("Cash"); const [note,setNote]=useState(""); const [search,setSearch]=useState(""); const [from,setFrom]=useState(""); const [to,setTo]=useState(""); const [history,setHistory]=useState<string[]>([]); const [receipt,setReceipt]=useState(""); const [receiptStudentId,setReceiptStudentId]=useState(""); const [error,setError]=useState(""); const [busy,start]=useTransition();
