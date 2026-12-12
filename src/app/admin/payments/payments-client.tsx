@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { confirmPayment } from "../actions";
 
-type Student = { id:string; name:string; enrolment_id:string; parent_name:string|null; parent_phone:string|null; batch_id:string|null; is_active:boolean };
+type Student = { id:string; name:string; enrolment_id:string; parent_name:string|null; parent_phone:string|null; batch_id:string|null };
 type Batch = { id:string; name:string; class_level:number };
 type Payment = { id:string; student_id:string; amount:number; label:string; method:string; note:string|null; receipt_token:string; confirmed_at:string; created_at:string };
 const field="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900";
