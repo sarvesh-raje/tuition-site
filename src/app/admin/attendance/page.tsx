@@ -15,7 +15,6 @@ const primary = "inline-flex min-h-12 items-center justify-center rounded-xl bg-
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200";
 const localDateValue = (date = new Date()) => new Date(date.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 const displayDate = (value: string) => { const parts = value.split("-"); return parts.length === 3 ? parts[2] + "/" + parts[1] : value; };
-const whatsappNumber = (value: string) => { const digits = (value || "").replace(/\D/g, ""); return digits.length === 10 ? "91" + digits : digits.length === 12 && digits.startsWith("91") ? digits : ""; };
 const statusLabel = (status: AttendanceStatus) => status === "present" ? "Present" : status === "absent" ? "Absent" : "Late";
 
 export default function AttendancePage() {
