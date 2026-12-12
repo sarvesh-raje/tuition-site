@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "@/components/theme-toggle";
 
 const items = [
   { href: "/admin", label: "Dashboard", icon: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6" },
@@ -32,7 +33,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </nav>
       <details className="fixed right-4 top-3 z-[60]">
         <summary className="cursor-pointer list-none rounded-full border border-slate-200 bg-white/95 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">Menu</summary>
-        <div className="absolute right-0 mt-2 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between px-3 py-2"><span className="text-sm font-semibold">Appearance</span><ThemeToggle/></div>
           <Link href="/admin/settings" className="block rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Settings</Link>
           <form action="/auth/signout" method="post"><button className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">Sign out</button></form>
         </div>
