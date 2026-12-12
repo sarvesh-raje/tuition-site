@@ -89,7 +89,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   const pendingCount = activeTargets.filter((target) => target.status === "pending").length;
 
   useEffect(() => {
-    if (mode === "guide" && currentTarget) setCurrentText(currentTargetText);
+    if (mode === "guide" && currentTarget?.id) setCurrentText(currentTargetText);
   }, [mode, currentTarget?.id, currentTargetText]);
 
   useEffect(() => {
