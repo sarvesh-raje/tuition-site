@@ -116,7 +116,7 @@ export default function AttendancePage() {
       const targets = Array.from(absentByBatch.entries()).map(([batchId, names], position) => {
         const batch = batches.find((item) => item.id === batchId);
         const batchName = batch?.name || "Batch";
-        return { owner_id: userId, group_message_id: message.id, batch_id: batchId, text: "Absent today (" + date + ") - " + batchName + ": " + names.join(", ") + ". - " + coachingName };
+        return { owner_id: userId, group_message_id: message.id, batch_id: batchId, position, text: "Absent today (" + date + ") - " + batchName + ": " + names.join(", ") + ". - " + coachingName };
       });
       const { error: targetError } = await supabase.from("group_message_targets").insert(targets);
       if (targetError) { setSaving(false); setError("Attendance saved, but group targets could not be prepared: " + targetError.message); return; }
