@@ -123,23 +123,6 @@ export async function confirmPayment(formData: FormData): Promise<string> {
   return data.receipt_token;
 }
 
-export async function queueReceipt(receiptToken: string, studentId: string, origin: string) {
-  const { supabase, ownerId } = await ownerClient();
-  const [{ data: payment, error: paymentError }, { data: student, error: studentError }, { data: settings }] = await Promise.all([
-    supabase.from("payments").select("receipt_token").eq("receipt_token", receiptToken).eq("student_id", studentId).eq("owner_id", ownerId).single(),
-    supabase.from("students").select("id,name,parent_name").eq("id", studentId).eq("owner_id", ownerId).single(),
-    supabase.from("settings").select("coaching_name").eq("owner_id", ownerId).maybeSingle()
-  ]);
-  if (paymentError || !payment || studentError || !student) throw new Error("Could not prepare this receipt message.");
-  if (!origin.startsWith("https://") && !origin.startsWith("http://")) throw new Error("Invalid site address.");
-  const message = "Namaste " + (student.parent_name || "Parent") + ", " + student.name + " payment receipt from " + (settings?.coaching_name || "MV²") + ": " + origin + "/receipt/" + payment.receipt_token;
-  const { error } = await supabase.from("message_queue").insert({
-    owner_id: ownerId, student_id: studentId, type: "receipt", text: message, sent: false, status: "queued"
-  });
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin/messages");
-}
-
 export async function updateSettings(formData: FormData) {
   const { supabase, ownerId } = await ownerClient();
   const payload = {
