@@ -8,7 +8,7 @@ A mobile-first coaching website and private teacher workspace built with Next.js
 - Batch and student management.
 - Combined or single-batch attendance with present, absent and late statuses.
 - Class cancellation records excluded from attendance calculations.
-- Guided WhatsApp parent notification queues; the teacher sends each message.
+- One central Message Center for reviewing, editing and manually sending every WhatsApp message.
 - Payment records with flexible labels, methods, optional notes and shareable receipts.
 - Private teacher settings and installable PWA support.
 
@@ -38,7 +38,7 @@ Public sign-up is disabled. Create the teacher account from Supabase Authenticat
 
 Teacher-owned records are protected by row-level security. Public visitors can view coaching information and active batches. The public receipt route reveals one payment only when its unguessable receipt token is provided. It does not expose student lists or payment searches.
 
-WhatsApp notifications are click-to-open links with prefilled text. The teacher must review and press Send in WhatsApp; the website does not send messages automatically.
+All WhatsApp messages are queued in `/admin/messages`. The teacher reviews and edits each message, opens WhatsApp from the Message Center, and taps Send manually; the website never sends messages automatically.
 
 ## Deployment
 
