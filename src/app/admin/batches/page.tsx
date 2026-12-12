@@ -241,7 +241,7 @@ export default function BatchesPage() {
       openEditStudent(student);
       window.history.replaceState({}, "", "/admin/batches");
     }
-  }, [loading, studentModal, students]);
+  }, [loading, studentModal, students, openEditStudent]);
 
   async function saveStudent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
