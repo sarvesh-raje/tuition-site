@@ -20,6 +20,7 @@ const statusLabel = (status: AttendanceStatus) => status === "present" ? "Presen
 
 export default function AttendancePage() {
   const supabase = useMemo(() => createClient(), []);
+  const [userId, setUserId] = useState("");
   const [batches, setBatches] = useState<Batch[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [mode, setMode] = useState<"single" | "combined">("single");
@@ -43,6 +44,7 @@ export default function AttendancePage() {
     setError("");
     const { data: auth, error: authError } = await supabase.auth.getUser();
     if (authError || !auth.user) { window.location.assign("/login"); return; }
+    setUserId(auth.user.id);
     const [{ data: batchRows, error: batchError }, { data: settings, error: settingsError }] = await Promise.all([
       supabase.from("batches").select("id,name,class_level,status").eq("status", "active").order("class_level").order("name"),
       supabase.from("settings").select("coaching_name").limit(1).maybeSingle()
