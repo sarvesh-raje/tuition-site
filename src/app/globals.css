@@ -1,6 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+/* Keep OS dark-mode preferences from activating dark surfaces without a matching theme toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root { color-scheme: light; --ink: #10132b; --muted: #535b75; --accent: #5145e5; --line: #e2e6f0; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
