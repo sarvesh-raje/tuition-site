@@ -121,8 +121,11 @@ export default function TestsPage() {
   async function queueResults() {
     const selected = tests.find((item) => item.id === testId);
     if (!selected) return;
-    const recipients = withRanks.filter((student) => selectedResultIds.includes(student.id) && student.marks !== null);
-    if (!recipients.length) { setError("Select students with saved marks first."); return; }
+    const { data: sentRows, error: sentError } = await supabase.from("message_queue").select("student_id").eq("test_id", selected.id).eq("type", "test_result").eq("sent", true);
+    if (sentError) { setError(sentError.message); return; }
+    const alreadySent = new Set((sentRows || []).map((row) => row.student_id));
+    const recipients = withRanks.filter((student) => selectedResultIds.includes(student.id) && student.marks !== null && !alreadySent.has(student.id));
+    if (!recipients.length) { setNotice("The selected results have already been sent."); return; }
     const batch = batches.find((item) => item.id === selected.batch_id);
     const { error: clearError } = await supabase.from("message_queue").delete().eq("test_id", selected.id).eq("type", "test_result").eq("sent", false);
     if (clearError) { setError(clearError.message); return; }
