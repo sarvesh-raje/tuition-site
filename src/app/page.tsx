@@ -18,7 +18,6 @@ export default async function Home() {
   const name = settings?.coaching_name || "mv²";
   const teacher = settings?.teacher_name || "Mr. Vivekanand Suryawanshi";
   const phone = (settings?.teacher_phone || "").replace(/[^0-9]/g, "");
-  const whatsappText = encodeURIComponent("Hello, I would like to know more about classes at mv².");
   return (
     <main className="min-h-screen overflow-hidden px-5 pb-8 pt-6 sm:px-8 sm:pt-8">
       <div className="mx-auto max-w-5xl">
@@ -36,7 +35,7 @@ export default async function Home() {
             <h1 className="mt-7 text-5xl font-black leading-[1.02] tracking-[-.055em] sm:text-7xl">Maths made<br/><span className="text-indigo-200">clear.</span> Confidence<br/>that lasts.</h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-indigo-100 sm:text-lg">{settings?.tagline || "Understand the concept. Trust your method. Solve with confidence."}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {phone ? <><a className="rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-indigo-950 shadow-lg transition hover:-translate-y-0.5" href={`tel:${phone}`}>Call the teacher <span aria-hidden="true">↗</span></a><a className="rounded-xl border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20" href={`https://wa.me/${phone}?text=${whatsappText}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a></> : <p className="text-sm text-indigo-200">Contact details will be available here soon.</p>}
+              {phone ? <><a className="rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-indigo-950 shadow-lg transition hover:-translate-y-0.5" href={`tel:${phone}`}>Call the teacher <span aria-hidden="true">↗</span></a></> : <p className="text-sm text-indigo-200">Contact details will be available here soon.</p>}
             </div>
           </div>
           <div className="hero-equation" aria-hidden="true">x² + y² = ?</div>
