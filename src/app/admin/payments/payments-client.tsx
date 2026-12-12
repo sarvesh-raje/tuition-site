@@ -13,7 +13,7 @@ const button="rounded-xl bg-indigo-700 px-4 py-3 text-sm font-bold text-white di
 const money=(n:number)=>"₹"+n.toLocaleString("en-IN",{maximumFractionDigits:2});
 const phone=(s:string|null)=>{const n=(s||"").replace(/\D/g,"");return n.length===10?"91"+n:n;};
 const date=(s:string)=>{const parts=s.slice(0,10).split("-");return parts.length===3?parts[2]+"/"+parts[1]:s;};
-export default function PaymentsClient({students,batches,payments,coachingName}:{students:Student[];batches:Batch[];payments:Payment[];coachingName:string}) {
+export default function PaymentsClient({students,batches,payments}:{students:Student[];batches:Batch[];payments:Payment[]}) {
  const router=useRouter(); const [selected,setSelected]=useState(""); const [amount,setAmount]=useState(""); const [label,setLabel]=useState("Fees"); const [method,setMethod]=useState("Cash"); const [note,setNote]=useState(""); const [search,setSearch]=useState(""); const [from,setFrom]=useState(""); const [to,setTo]=useState(""); const [history,setHistory]=useState<string[]>([]); const [receipt,setReceipt]=useState(""); const [receiptStudentId,setReceiptStudentId]=useState(""); const [error,setError]=useState(""); const [busy,start]=useTransition();
  const active=students.filter(s=>s.is_active!==false);
  const filtered=useMemo(()=>payments.filter(p=>{const student=students.find(s=>s.id===p.student_id);const q=search.trim().toLowerCase();const d=(p.confirmed_at||p.created_at).slice(0,10);return (!q||student?.name.toLowerCase().includes(q)||student?.enrolment_id.toLowerCase().includes(q))&&(!from||d>=from)&&(!to||d<=to);}),[payments,students,search,from,to]);
