@@ -62,7 +62,7 @@ export default function AttendancePage() {
   const loadRegister = useCallback(async () => {
     setStudents([]); setHistory({}); setMarks({});
     if (!effectiveBatchIds.length) return;
-    const { data: studentRows, error: studentError } = await supabase.from("students").select("id,name,enrolment_id,parent_name,parent_phone,batch_id").in("batch_id", effectiveBatchIds).eq("is_active", true).order("name");
+    const { data: studentRows, error: studentError } = await supabase.from("students").select("id,name,enrolment_id,parent_name,parent_phone,batch_id").in("batch_id", effectiveBatchIds).order("name");
     if (studentError) { setError(studentError.message); return; }
     const list = (studentRows || []) as Student[];
     setStudents(list);
