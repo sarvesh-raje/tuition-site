@@ -12,7 +12,6 @@ type Format = "marks" | "summary" | "announcement";
 
 const field = "mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950";
 const primary = "inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50";
-const secondary = "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700";
 const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 
 export default function TestsPage() {
@@ -65,15 +64,17 @@ export default function TestsPage() {
   useEffect(() => { void load(); }, [load]);
 
   const selectedTest = tests.find((test) => test.id === selectedTestId) || null;
+  const selectedTestBatchKey = selectedTest?.batch_ids.join(",") || "";
   const selectedBatches = batches.filter((batch) => selectedTest?.batch_ids.includes(batch.id));
   const groups = selectedBatches.filter((batch) => Boolean(batch.whatsapp_group_url));
 
   const loadRegister = useCallback(async () => {
-    if (!selectedTest) { setStudents([]); setMarks({}); setAbsent([]); return; }
-    if (!selectedTest.batch_ids.length) { setStudents([]); return; }
+    if (!selectedTestId) { setStudents([]); setMarks({}); setAbsent([]); return; }
+    const batchIds = selectedTestBatchKey ? selectedTestBatchKey.split(",") : [];
+    if (!batchIds.length) { setStudents([]); setMarks({}); setAbsent([]); return; }
     const [{ data: studentRows, error: studentError }, { data: markRows, error: markError }] = await Promise.all([
-      supabase.from("students").select("id,name,enrolment_id,batch_id,report_token").in("batch_id", selectedTest.batch_ids).order("name"),
-      supabase.from("test_marks").select("student_id,marks,absent").eq("test_id", selectedTest.id)
+      supabase.from("students").select("id,name,enrolment_id,batch_id,report_token").in("batch_id", batchIds).order("name"),
+      supabase.from("test_marks").select("student_id,marks,absent").eq("test_id", selectedTestId)
     ]);
     if (studentError || markError) { setError(studentError?.message || markError?.message || "Could not load marks."); return; }
     setStudents((studentRows || []) as Student[]);
@@ -85,7 +86,7 @@ export default function TestsPage() {
     }
     setMarks(map); setAbsent(absentIds);
     setSelectedGroups([]);
-  }, [selectedTest?.id, selectedTest?.batch_ids.join(","), batches, supabase]);
+  }, [selectedTestId, selectedTestBatchKey, supabase]);
 
   useEffect(() => { void loadRegister(); }, [loadRegister]);
 
