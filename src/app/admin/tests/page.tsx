@@ -153,7 +153,7 @@ export default function TestsPage() {
     const scored = rows.filter((student) => student.value !== null).sort((a, b) => (b.value || 0) - (a.value || 0));
     const absentCount = absent.filter((id) => rows.some((student) => student.id === id)).length;
     if (format === "announcement") return selectedTest.title + " results are out. Report cards will be shared.";
-    if (format === "marks") return selectedTest.title + " results - " + batch.name + ": " + scored.map((student) => student.name + " " + student.value + "/" + selectedTest.max_marks).join(", ") + ". - " + coachingName;
+    if (format === "marks") { const absentNames = rows.filter((student) => absent.includes(student.id)).map((student) => student.name + " Absent"); return selectedTest.title + " results - " + batch.name + ": " + [...scored.map((student) => student.name + " " + student.value + "/" + selectedTest.max_marks), ...absentNames].join(", ") + ". - " + coachingName; }
     const average = scored.length ? (scored.reduce((sum, student) => sum + (student.value || 0), 0) / scored.length).toFixed(1) : "—";
     const top = scored.slice(0, 3).map((student) => student.name + " " + student.value + "/" + selectedTest.max_marks).join(", ") || "No scores recorded";
     return selectedTest.title + " summary - " + batch.name + ": max " + selectedTest.max_marks + ", class average " + average + ", top 3: " + top + ", absent: " + absentCount + ". - " + coachingName;
