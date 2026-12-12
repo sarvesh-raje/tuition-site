@@ -44,6 +44,7 @@ type StudentDraft = {
 
 const dayOptions = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const batchNames = ["Morning", "Afternoon", "Evening"];
+const classCardTones: Record<number, string> = { 6: "border-[#d5e4f7] bg-[#f1f6ff] dark:border-[#29466c] dark:bg-[#16263d]", 7: "border-[#d4e9df] bg-[#eff8f4] dark:border-[#285347] dark:bg-[#142d29]", 8: "border-[#f0dfc6] bg-[#fff8ee] dark:border-[#634a2b] dark:bg-[#31271b]", 9: "border-[#e2d8f2] bg-[#f7f3fc] dark:border-[#4a3b65] dark:bg-[#28213b]", 10: "border-[#dbe3eb] bg-[#f3f6f8] dark:border-[#3b5063] dark:bg-[#1d2b38]" };
 const blankBatch = (): BatchDraft => ({
   class_level: "",
   name: "",
@@ -329,10 +330,10 @@ export default function BatchesPage() {
                   {classBatches.map((batch) => {
                     const count = students.filter((student) => student.batch_id === batch.id).length;
                     const open = selectedBatchId === batch.id;
-                    return <article key={batch.id} className={"overflow-hidden rounded-2xl border bg-white shadow-sm transition dark:bg-slate-900 " + (open ? "border-indigo-300 ring-2 ring-indigo-500/10 dark:border-indigo-800" : "border-slate-200 dark:border-slate-800")}>
+                    return <article key={batch.id} className={"overflow-hidden rounded-2xl border shadow-sm transition " + (classCardTones[batch.class_level] || classCardTones[6]) + (open ? " ring-2 ring-indigo-500/10" : "")}>
                       <div className="p-5">
                         <div className="flex items-start justify-between gap-3">
-                          <div><span className="inline-flex rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{batch.name}</span><h3 className="mt-3 text-xl font-extrabold">{timeLabel(batch.start_time)} – {timeLabel(batch.end_time)}</h3><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{(batch.days ?? []).join(" · ") || "Days not set"}</p></div>
+                          <div><div className="flex items-center gap-2"><span className="inline-flex rounded-lg bg-white/80 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-slate-700 dark:bg-slate-950/60 dark:text-slate-200">Class {batch.class_level}</span><span className="text-sm font-extrabold">{batch.name}</span></div><h3 className="mt-3 text-xl font-extrabold">{timeLabel(batch.start_time)} – {timeLabel(batch.end_time)}</h3><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{(batch.days ?? []).join(" · ") || "Days not set"}</p></div>
                           
                         </div>
                         <div className="mt-3 flex flex-wrap items-center gap-2">{batch.whatsapp_group_url && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Group linked</span>}</div>
