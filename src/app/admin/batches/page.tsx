@@ -152,6 +152,17 @@ export default function BatchesPage() {
     setError("");
     setBatchModal(true);
   }
+  useEffect(() => {
+    if (loading || batchModal) return;
+    const editId = new URLSearchParams(window.location.search).get("edit");
+    if (!editId) return;
+    const batch = batches.find((item) => item.id === editId);
+    if (batch) {
+      openEditBatch(batch);
+      window.history.replaceState({}, "", "/admin/batches");
+    }
+  }, [loading, batchModal, batches]);
+
   async function saveBatch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = batchDraft.name === "Custom" ? batchDraft.customName.trim() : batchDraft.name;
