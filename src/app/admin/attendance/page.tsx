@@ -149,6 +149,7 @@ export default function AttendancePage() {
       owner_id: userId,
       group_message_id: message.id,
       batch_id: batch.id,
+      position,
       text: "Today's class of " + batch.name + " is cancelled. - " + coachingName
     }));
     const { error: targetError } = await supabase.from("group_message_targets").insert(targets);
