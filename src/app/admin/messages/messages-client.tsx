@@ -44,7 +44,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     if (!auth.user) { window.location.assign("/login"); return; }
     setOwnerId(auth.user.id);
     const [batchResult, settingResult, messageResult] = await Promise.all([
-      supabase.from("batches").select("id,class_level,name,whatsapp_group_url,status").eq("status", "active").order("class_level").order("name"),
+      supabase.from("batches").select("id,class_level,name,whatsapp_group_url,status").order("class_level").order("name"),
       supabase.from("settings").select("coaching_name,teacher_phone").maybeSingle(),
       supabase.from("group_messages").select("id,type,text,created_at,current_target_index,completed_at").order("created_at", { ascending: false }).limit(40)
     ]);
@@ -70,8 +70,8 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   const activeTargets = targets.filter((target) => target.group_message_id === activeMessageId).sort((a, b) => a.position - b.position);
   const currentTarget = activeTargets[currentIndex] || null;
   const currentBatch = currentTarget ? batches.find((batch) => batch.id === currentTarget.batch_id) || null : null;
-  const linkedBatches = batches.filter((batch) => Boolean(batch.whatsapp_group_url));
-  const visibleBatches = batches;
+  const linkedBatches = batches.filter((batch) => batch.status === "active" && Boolean(batch.whatsapp_group_url));
+  const visibleBatches = batches.filter((batch) => batch.status === "active");
   const sentCount = activeTargets.filter((target) => target.status === "sent").length;
   const skippedCount = activeTargets.filter((target) => target.status === "skipped").length;
   const pendingCount = activeTargets.filter((target) => target.status === "pending").length;
@@ -132,13 +132,13 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   }
 
   function navigateToCurrentGroup() {
-    if (!currentBatch?.whatsapp_group_url) return;
+    if (!currentBatch?.whatsapp_group_url || currentBatch.status !== "active") return;
     try { window.localStorage.setItem(progressKey(activeMessageId), JSON.stringify({ index: currentIndex, waiting: true })); } catch { /* The database position remains authoritative. */ }
     window.location.assign(currentBatch.whatsapp_group_url);
   }
 
   async function openCurrentGroup() {
-    if (!currentTarget || !currentBatch?.whatsapp_group_url) return;
+    if (!currentTarget || !currentBatch?.whatsapp_group_url || currentBatch.status !== "active") return;
     try {
       await navigator.clipboard.writeText(currentText);
       setCopyFallback(false);
@@ -150,7 +150,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   }
 
   async function copyFallbackAndOpen() {
-    if (!currentBatch?.whatsapp_group_url) return;
+    if (!currentBatch?.whatsapp_group_url || currentBatch.status !== "active") return;
     try {
       await navigator.clipboard.writeText(currentText);
       setCopyFallback(false);
