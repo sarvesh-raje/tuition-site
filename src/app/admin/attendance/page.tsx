@@ -113,7 +113,7 @@ export default function AttendancePage() {
         .insert({ owner_id: userId, type: "absent", text: "Absent list · " + date })
         .select("id").single();
       if (messageError || !message) { setSaving(false); setError("Attendance saved, but the group message could not be prepared: " + (messageError?.message || "Unknown error")); return; }
-      const targets = Array.from(absentByBatch.entries()).map(([batchId, names]) => {
+      const targets = Array.from(absentByBatch.entries()).map(([batchId, names], position) => {
         const batch = batches.find((item) => item.id === batchId);
         const batchName = batch?.name || "Batch";
         return { owner_id: userId, group_message_id: message.id, batch_id: batchId, text: "Absent today (" + date + ") - " + batchName + ": " + names.join(", ") + ". - " + coachingName };
