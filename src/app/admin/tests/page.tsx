@@ -166,7 +166,7 @@ export default function TestsPage() {
       owner_id: ownerId, type: "result", text: selectedTest.title + " results"
     }).select("id").single();
     if (messageError || !message) { setSaving(false); setError(messageError?.message || "Could not prepare result message."); return; }
-    const targets = groups.filter((batch) => selectedGroups.includes(batch.id)).map((batch) => ({
+    const targets = groups.filter((batch) => selectedGroups.includes(batch.id)).map((batch, position) => ({
       owner_id: ownerId, group_message_id: message.id, batch_id: batch.id, text: resultText(batch)
     }));
     const { error: targetError } = await supabase.from("group_message_targets").insert(targets);
