@@ -44,7 +44,7 @@ export default function TestsPage() {
     setOwnerId(auth.user.id);
     const [batchResult, testResult, settingResult] = await Promise.all([
       supabase.from("batches").select("id,class_level,name,whatsapp_group_url").eq("status", "active").order("class_level").order("name"),
-      supabase.from("tests").select("id,title,test_date,max_marks,topic").order("test_date", { ascending: false }),
+      supabase.from("tests").select("id,title:name,test_date:date,max_marks,topic").order("test_date", { ascending: false }),
       supabase.from("settings").select("coaching_name").maybeSingle()
     ]);
     if (batchResult.error || testResult.error) setError(batchResult.error?.message || testResult.error?.message || "Could not load records.");
@@ -96,8 +96,8 @@ export default function TestsPage() {
     if (!newName.trim() || !Number.isFinite(maximum) || maximum <= 0) { setError("Enter a test name and valid maximum marks."); return; }
     setSaving(true); setError(""); setNotice("");
     const { data, error: insertError } = await supabase.from("tests").insert({
-      owner_id: ownerId, title: newName.trim(), name: newName.trim(), test_date: newDate, date: newDate,
-      max_marks: maximum, topic: topic.trim() || null, batch_id: newBatchIds[0] || null
+      owner_id: ownerId, name: newName.trim(), date: newDate,
+      max_marks: maximum, topic: topic.trim() || null
     }).select("id").single();
     if (insertError || !data) { setSaving(false); setError(insertError?.message || "Could not create test."); return; }
     const { error: batchError } = await supabase.from("test_batches").insert(newBatchIds.map((batch_id) => ({ owner_id: ownerId, test_id: data.id, batch_id })));
