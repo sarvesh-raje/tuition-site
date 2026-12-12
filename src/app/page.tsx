@@ -9,12 +9,10 @@ export default async function Home() {
   let settings: any = null, batches: any[] = [];
   try {
     const supabase = await createClient();
-    const [{ data: settingRows }, { data: batchRows }] = await Promise.all([
-      supabase.from("settings").select("coaching_name,tagline,teacher_phone,address").limit(1),
-      supabase.from("batches").select("id,class_level,name,days,start_time,end_time").eq("status", "active").order("class_level")
-    ]);
-    settings = settingRows?.[0] ?? null;
-    batches = batchRows ?? [];
+    const { data: publicContent, error } = await supabase.rpc("get_public_site_content");
+    if (error) throw error;
+    settings = publicContent?.settings ?? null;
+    batches = publicContent?.batches ?? [];
   } catch { /* Keep the public page usable while setup is in progress. */ }
 
   const name = settings?.coaching_name || "mv²";
