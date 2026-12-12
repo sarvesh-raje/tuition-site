@@ -88,6 +88,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   useEffect(() => {
     if (!activeMessageId) return;
     const checkReturn = () => {
+      if (document.visibilityState !== "visible") return;
       try {
         const raw = window.localStorage.getItem(progressKey(activeMessageId));
         if (raw && JSON.parse(raw).waiting === true) {
@@ -128,18 +129,22 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     setActiveMessageId(message.id); setCurrentIndex(0); setMode("review"); setSaving(false);
   }
 
-  function openCurrentGroup() {
+  function navigateToCurrentGroup() {
+    if (!currentBatch?.whatsapp_group_url) return;
+    try { window.localStorage.setItem(progressKey(activeMessageId), JSON.stringify({ index: currentIndex, waiting: true })); } catch { /* The database position remains authoritative. */ }
+    window.location.assign(currentBatch.whatsapp_group_url);
+  }
+
+  async function openCurrentGroup() {
     if (!currentTarget || !currentBatch?.whatsapp_group_url) return;
     try {
-      window.localStorage.setItem(progressKey(activeMessageId), JSON.stringify({ index: currentIndex, waiting: true }));
-    } catch { /* The database position remains authoritative. */ }
-    void navigator.clipboard.writeText(currentText).then(() => {
+      await navigator.clipboard.writeText(currentText);
       setCopyFallback(false);
-      window.location.assign(currentBatch.whatsapp_group_url!);
-    }).catch(() => {
+      navigateToCurrentGroup();
+    } catch {
       setCopyFallback(true);
-      setNotice("Copy the selected message, then tap Open group.");
-    });
+      setNotice("The message is selected. Copy it, then tap Open group.");
+    }
   }
 
   async function copyFallbackAndOpen() {
@@ -216,7 +221,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
 
       {activeMessage && mode !== "compose" && <section className={panel + " mt-6"}><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">{activeMessage.type}</p><h2 className="mt-1 text-lg font-extrabold">{activeMessage.text}</h2></div><button type="button" onClick={() => { setMode("compose"); setActiveMessageId(""); setDraftText(""); setSelectedGroups([]); }} className={secondary}>New message</button></div>
         {mode === "review" && <><div className="mt-5 space-y-2">{activeTargets.map((target) => { const batch = batches.find((item) => item.id === target.batch_id); return <div key={target.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"><span className="font-semibold">Class {batch?.class_level} · {batch?.name || "Batch"}</span><span className={"text-xs font-bold " + (target.status === "sent" ? "text-emerald-600" : target.status === "skipped" ? "text-amber-600" : "text-slate-500")}>{target.status}</span></div>; })}</div><button type="button" onClick={() => { const index = activeTargets.findIndex((target) => target.status === "pending"); if (index < 0) setMode("summary"); else { setCurrentIndex(index); setMode("guide"); } }} disabled={!pendingCount} className={primary + " mt-5 w-full"}>Start guided sending ({pendingCount} remaining)</button></>}
-        {mode === "guide" && currentTarget && <><div className="mt-5"><div className="flex items-center justify-between text-xs font-bold text-slate-500"><span>Group {currentIndex + 1} of {activeTargets.length}</span><span>{sentCount} sent · {skippedCount} skipped</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: ((currentIndex + 1) / Math.max(1, activeTargets.length) * 100) + "%" }}/></div></div><div className="mt-5 rounded-2xl bg-indigo-50 p-4 dark:bg-indigo-950/40"><p className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Current group</p><h3 className="mt-1 text-xl font-black">{currentBatch?.name || "Selected batch"}</h3><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Class {currentBatch?.class_level}</p></div><label className="mt-4 block text-sm font-semibold">Message for this group<textarea rows={5} value={currentText} onChange={(e) => setCurrentText(e.target.value)} className={field}/></label><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => void saveCurrentText()} className={secondary}>Save edit</button>{currentBatch?.whatsapp_group_url ? <button type="button" onClick={openCurrentGroup} className={primary}>Copy message & open group</button> : <Link href="/admin/batches" className={secondary}>Add group link</Link>}</div>{copyFallback && <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3"><p className="text-sm font-bold text-amber-900">Clipboard access was blocked.</p><textarea ref={fallbackRef} readOnly value={currentText} rows={4} className={field + " bg-white"}/><div className="mt-2 flex gap-2"><button type="button" onClick={() => void copyFallbackAndOpen()} className={primary}>Copy</button><button type="button" onClick={() => { fallbackRef.current?.focus(); fallbackRef.current?.select(); }} className={secondary}>Select text</button></div></div>}<p className="mt-3 text-xs text-slate-500">Paste the copied message in the group and tap Send.</p>{didReturn && <div className="mt-5 rounded-2xl border border-indigo-200 bg-white p-4 dark:border-indigo-900 dark:bg-slate-950"><h3 className="text-lg font-extrabold">Did you send it?</h3><div className="mt-3 grid grid-cols-2 gap-3"><button type="button" disabled={saving} onClick={() => void completeCurrent("sent")} className="min-h-14 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white">Yes, sent</button><button type="button" disabled={saving} onClick={() => void completeCurrent("skipped")} className="min-h-14 rounded-xl bg-amber-500 px-4 py-3 text-sm font-extrabold text-white">Skip</button></div></div>}</>}
+        {mode === "guide" && currentTarget && <><div className="mt-5"><div className="flex items-center justify-between text-xs font-bold text-slate-500"><span>Group {currentIndex + 1} of {activeTargets.length}</span><span>{sentCount} sent · {skippedCount} skipped</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: ((currentIndex + 1) / Math.max(1, activeTargets.length) * 100) + "%" }}/></div></div><div className="mt-5 rounded-2xl bg-indigo-50 p-4 dark:bg-indigo-950/40"><p className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Current group</p><h3 className="mt-1 text-xl font-black">{currentBatch?.name || "Selected batch"}</h3><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Class {currentBatch?.class_level}</p></div><label className="mt-4 block text-sm font-semibold">Message for this group<textarea rows={5} value={currentText} onChange={(e) => setCurrentText(e.target.value)} className={field}/></label><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => void saveCurrentText()} className={secondary}>Save edit</button>{currentBatch?.whatsapp_group_url ? <button type="button" onClick={openCurrentGroup} className={primary}>Copy message & open group</button> : <Link href="/admin/batches" className={secondary}>Add group link</Link>}</div>{copyFallback && <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3"><p className="text-sm font-bold text-amber-900">Clipboard access was blocked.</p><textarea ref={fallbackRef} readOnly value={currentText} rows={4} className={field + " bg-white"}/><div className="mt-2 flex gap-2"><button type="button" onClick={() => void copyFallbackAndOpen()} className={primary}>Copy</button><button type="button" onClick={() => { fallbackRef.current?.focus(); fallbackRef.current?.select(); }} className={secondary}>Select text</button><button type="button" onClick={navigateToCurrentGroup} className={secondary}>Open group</button></div></div>}<p className="mt-3 text-xs text-slate-500">Paste the copied message in the group and tap Send.</p>{didReturn && <div className="mt-5 rounded-2xl border border-indigo-200 bg-white p-4 dark:border-indigo-900 dark:bg-slate-950"><h3 className="text-lg font-extrabold">Did you send it?</h3><div className="mt-3 grid grid-cols-2 gap-3"><button type="button" disabled={saving} onClick={() => void completeCurrent("sent")} className="min-h-14 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white">Yes, sent</button><button type="button" disabled={saving} onClick={() => void completeCurrent("skipped")} className="min-h-14 rounded-xl bg-amber-500 px-4 py-3 text-sm font-extrabold text-white">Skip</button></div></div>}</>}
         {mode === "summary" && <div className="mt-5 rounded-2xl bg-slate-50 p-5 dark:bg-slate-800"><h3 className="text-xl font-black">Sending summary</h3><div className="mt-3 grid grid-cols-2 gap-3"><div><p className="text-xs text-slate-500">Sent</p><p className="text-3xl font-black text-emerald-600">{sentCount}</p></div><div><p className="text-xs text-slate-500">Skipped</p><p className="text-3xl font-black text-amber-600">{skippedCount}</p></div></div>{skippedCount > 0 && <button type="button" onClick={() => void retrySkipped()} className={primary + " mt-4 w-full"}>Retry skipped</button>}</div>}
       </section>}
 
