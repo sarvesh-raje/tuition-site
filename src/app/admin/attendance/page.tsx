@@ -34,7 +34,9 @@ export default function AttendancePage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [showAbsenceReview, setShowAbsenceReview] = useState(false);
+  const [absenceMessageId, setAbsenceMessageId] = useState("");
   const [showCancelReview, setShowCancelReview] = useState(false);
+  const [cancelMessageId, setCancelMessageId] = useState("");
   const [cancelNote, setCancelNote] = useState("");
   const [showCancel, setShowCancel] = useState(false);
 
@@ -98,22 +100,32 @@ export default function AttendancePage() {
     if (dayError) { setSaving(false); setError(dayError.message); return; }
     const { error: attendanceError } = await supabase.from("attendance").upsert(marked.map((student) => ({ owner_id: userId, student_id: student.id, date, status: marks[student.id] })), { onConflict: "student_id,date" });
     if (attendanceError) { setSaving(false); setError(attendanceError.message); return; }
-    const type = "attendance_absence:" + date;
-    const ids = students.map((student) => student.id);
-    const { error: clearError } = await supabase.from("message_queue").delete().eq("owner_id", userId).eq("type", type).eq("sent", false).in("student_id", ids);
-    if (clearError) { setSaving(false); setError("Attendance saved, but unsent alerts could not be refreshed: " + clearError.message); return; }
-    const absent = marked.filter((student) => marks[student.id] === "absent");
-    const rows = absent.map((student) => {
-      const batch = batches.find((item) => item.id === student.batch_id);
-      return { owner_id: userId, student_id: student.id, type, sent: false, text: "Namaste " + (student.parent_name?.trim() || "Parent") + ", " + student.name + " was absent today (" + displayDate(date) + ") from " + (batch?.name || "the batch") + ". - " + coachingName };
-    });
-    if (rows.length) {
-      const { error: queueError } = await supabase.from("message_queue").insert(rows);
-      if (queueError) { setSaving(false); setError("Attendance saved, but alerts could not be queued: " + queueError.message); return; }
+
+    const absentByBatch = new Map<string, string[]>();
+    for (const student of marked.filter((item) => marks[item.id] === "absent")) {
+      const names = absentByBatch.get(student.batch_id) ?? [];
+      names.push(student.name);
+      absentByBatch.set(student.batch_id, names);
+    }
+    let messageId = "";
+    if (absentByBatch.size) {
+      const { data: message, error: messageError } = await supabase.from("group_messages")
+        .insert({ owner_id: userId, type: "absent", text: "Absent list · " + date })
+        .select("id").single();
+      if (messageError || !message) { setSaving(false); setError("Attendance saved, but the group message could not be prepared: " + (messageError?.message || "Unknown error")); return; }
+      const targets = Array.from(absentByBatch.entries()).map(([batchId, names]) => {
+        const batch = batches.find((item) => item.id === batchId);
+        const batchName = batch?.name || "Batch";
+        return { owner_id: userId, group_message_id: message.id, batch_id: batchId, text: "Absent today (" + date + ") - " + batchName + ": " + names.join(", ") + ". - " + coachingName };
+      });
+      const { error: targetError } = await supabase.from("group_message_targets").insert(targets);
+      if (targetError) { setSaving(false); setError("Attendance saved, but group targets could not be prepared: " + targetError.message); return; }
+      messageId = message.id;
     }
     setSaving(false);
     setNotice("Attendance saved for " + marked.length + " students.");
-    setShowAbsenceReview(rows.length > 0);
+    setAbsenceMessageId(messageId);
+    setShowAbsenceReview(Boolean(messageId));
     await loadRegister();
   }
 
@@ -127,20 +139,22 @@ export default function AttendancePage() {
     if (ids.length) {
       const { error: deleteError } = await supabase.from("attendance").delete().in("student_id", ids).eq("date", date);
       if (deleteError) { setSaving(false); setError("Cancellation saved, but same-day attendance could not be cleared: " + deleteError.message); return; }
-      const type = "class_cancelled:" + date;
-      const { error: clearError } = await supabase.from("message_queue").delete().eq("owner_id", userId).eq("type", type).eq("sent", false).in("student_id", ids);
-      if (clearError) { setSaving(false); setError(clearError.message); return; }
-      const rows = selectedStudents.map((student) => {
-        const batch = batches.find((item) => item.id === student.batch_id);
-        return { owner_id: userId, student_id: student.id, type, sent: false, text: "Namaste " + (student.parent_name?.trim() || "Parent") + ", today's class of " + (batch?.name || "the batch") + " is cancelled. - " + coachingName };
-      });
-      if (rows.length) {
-        const { error: queueError } = await supabase.from("message_queue").insert(rows);
-        if (queueError) { setSaving(false); setError(queueError.message); return; }
-      }
     }
-    setSaving(false); setShowCancel(false); setShowCancelReview(ids.length > 0);
-    setNotice("Class cancellation recorded. Attendance percentages exclude this day.");
+    const targetBatches = batches.filter((batch) => effectiveBatchIds.includes(batch.id));
+    const { data: message, error: messageError } = await supabase.from("group_messages")
+      .insert({ owner_id: userId, type: "cancelled", text: "Class cancellation · " + date })
+      .select("id").single();
+    if (messageError || !message) { setSaving(false); setError("Cancellation saved, but the group message could not be prepared: " + (messageError?.message || "Unknown error")); return; }
+    const targets = targetBatches.map((batch) => ({
+      owner_id: userId,
+      group_message_id: message.id,
+      batch_id: batch.id,
+      text: "Today's class of " + batch.name + " is cancelled. - " + coachingName
+    }));
+    const { error: targetError } = await supabase.from("group_message_targets").insert(targets);
+    if (targetError) { setSaving(false); setError("Cancellation saved, but group targets could not be prepared: " + targetError.message); return; }
+    setSaving(false); setShowCancel(false); setCancelMessageId(message.id); setShowCancelReview(targets.length > 0);
+    setNotice("Class cancellation recorded. Cancelled days are excluded from attendance percentages.");
     await loadRegister();
   }
 
@@ -165,7 +179,7 @@ export default function AttendancePage() {
             <div className="sticky bottom-3 z-10 mt-5 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"><p className="pl-2 text-xs font-semibold text-slate-500">{markedCount}/{students.length} marked</p><button type="button" onClick={() => void saveAttendance()} disabled={saving || !markedCount} className={primary}>{saving ? "Saving…" : "Save attendance"}</button></div>
           </section>
           <section className={panel + " mt-8"}><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">Class cancelled today</h2><p className="mt-1 text-xs text-slate-500">Applies to the currently selected batch or batches. Cancelled days are excluded from attendance totals.</p></div><button type="button" onClick={() => setShowCancel(!showCancel)} className={secondary}>{showCancel ? "Close" : "Cancel selected class(es)"}</button></div>{showCancel && <div className="mt-4"><label className="block text-sm font-semibold">Note (optional)<input value={cancelNote} onChange={(event) => setCancelNote(event.target.value)} placeholder="Reason for cancellation" className={input} /></label><button type="button" disabled={saving} onClick={() => void cancelSelectedClasses()} className={primary + " mt-3 w-full"}>{saving ? "Saving…" : "Confirm class cancellation"}</button></div>}</section>
-          <section className="mt-8 grid gap-3 sm:grid-cols-2">{showAbsenceReview && <a href={"/admin/messages?type=" + encodeURIComponent("attendance_absence:" + date)} className={primary}>Review absent alerts</a>}{showCancelReview && <a href={"/admin/messages?type=" + encodeURIComponent("class_cancelled:" + date)} className={primary}>Notify parents</a>}</section>
+          <section className="mt-8 grid gap-3 sm:grid-cols-2">{showAbsenceReview && <a href={"/admin/messages?message_id=" + absenceMessageId} className={primary}>Send absent list to group(s)</a>}{showCancelReview && <a href={"/admin/messages?message_id=" + cancelMessageId} className={primary}>Notify cancellation</a>}</section>
           <section className="mt-10"><div className="mb-4"><h2 className="text-xl font-extrabold">Student attendance history</h2><p className="mt-1 text-sm text-slate-500">Present and Late count as attended. Cancelled days are excluded.</p></div><div className="space-y-3">{students.map((student) => { const summary = history[student.id] || { total: 0, attended: 0, percentage: 0, items: [] }; return <details key={student.id} className={panel}><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3"><div><p className="font-extrabold">{student.name}</p><p className="mt-1 text-xs text-slate-500">{summary.attended} attended of {summary.total} recorded classes</p></div><div className="text-right"><p className="text-2xl font-black text-indigo-600">{summary.total ? summary.percentage + "%" : "—"}</p><p className="text-[11px] font-semibold text-slate-400">Attendance</p></div></summary><div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">{summary.items.length ? <div className="space-y-2">{summary.items.slice(0, 12).map((item) => <div key={item.date} className="flex items-center justify-between text-sm"><span className="text-slate-500">{displayDate(item.date)}</span><span className={"rounded-full px-3 py-1 text-xs font-bold " + (item.status === "present" ? "bg-emerald-50 text-emerald-700" : item.status === "absent" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700")}>{statusLabel(item.status)}</span></div>)}</div> : <p className="text-sm text-slate-500">No attendance records yet.</p>}</div></details>; })}</div></section>
         </>}
         <footer className="mt-14 border-t border-slate-200 pt-6 text-center text-xs font-medium text-slate-400">Designed &amp; created by Sarvesh Raje</footer>
