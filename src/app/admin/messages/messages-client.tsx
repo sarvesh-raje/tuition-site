@@ -77,6 +77,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   const activeTargets = targets.filter((target) => target.group_message_id === activeMessageId).sort((a, b) => a.position - b.position);
   const currentTarget = activeTargets[currentIndex] || null;
   const currentBatch = currentTarget ? batches.find((batch) => batch.id === currentTarget.batch_id) || null : null;
+  const currentTargetText = currentTarget?.text || activeMessage?.text || "";
   const linkedBatches = batches.filter((batch) => batch.status === "active" && Boolean(batch.whatsapp_group_url));
   const visibleBatches = batches.filter((batch) => batch.status === "active");
   const sentCount = activeTargets.filter((target) => target.status === "sent").length;
@@ -84,8 +85,8 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   const pendingCount = activeTargets.filter((target) => target.status === "pending").length;
 
   useEffect(() => {
-    if (mode === "guide" && currentTarget) setCurrentText(currentTarget.text || activeMessage?.text || "");
-  }, [mode, currentTarget?.id, activeMessage?.id, activeMessage?.text]);
+    if (mode === "guide" && currentTarget) setCurrentText(currentTargetText);
+  }, [mode, currentTarget?.id, currentTargetText]);
 
   useEffect(() => {
     if (copyFallback) { fallbackRef.current?.focus(); fallbackRef.current?.select(); }
