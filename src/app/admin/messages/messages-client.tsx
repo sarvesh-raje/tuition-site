@@ -8,7 +8,7 @@ const panel="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:bor
 const button="inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40";
 const secondary="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700";
 const field="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950";
-const phone=(value:string|null)=>{const digits=(value||"").replace(/\\D/g,"");return digits.length===10?"91"+digits:digits.length===12&&digits.startsWith("91")?digits:"";};
+const phone=(value:string|null)=>{const digits=(value||"").replace(/\D/g,"");return digits.length===10?"91"+digits:digits.length===12&&digits.startsWith("91")?digits:"";};
 function buildWhatsAppLink(number:string,message:string){return "https://wa.me/"+number+"?text="+encodeURIComponent(message);}
 export default function MessagesClient({initialType="",initialTestId=""}:{initialType?:string;initialTestId?:string}) {
  const supabase=useMemo(()=>createClient(),[]);
