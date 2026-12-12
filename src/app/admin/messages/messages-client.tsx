@@ -58,8 +58,15 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     if (targetResult.error) setError(targetResult.error.message);
     setBatches(batchRows); setSettings({ coaching_name: settingResult.data?.coaching_name || "MV²", teacher_phone: settingResult.data?.teacher_phone || "" });
     setMessages(messageRows); setTargets((targetResult.data || []) as Target[]);
-    if (initialMessageId && messageRows.some((m) => m.id === initialMessageId)) {
-      setActiveMessageId(initialMessageId); setMode("review");
+    if (initialMessageId) {
+      const initial = messageRows.find((message) => message.id === initialMessageId);
+      if (initial) {
+        const initialTargets = ((targetResult.data || []) as Target[]).filter((target) => target.group_message_id === initialMessageId).sort((a, b) => a.position - b.position);
+        const firstPending = initialTargets.findIndex((target) => target.status === "pending");
+        setActiveMessageId(initialMessageId);
+        setCurrentIndex(initial.current_target_index ?? (firstPending < 0 ? 0 : firstPending));
+        setMode(initial.completed_at ? "summary" : "review");
+      }
     }
     setLoading(false);
   }, [supabase, initialMessageId]);
