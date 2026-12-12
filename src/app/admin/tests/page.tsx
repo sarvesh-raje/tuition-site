@@ -52,7 +52,7 @@ export default function TestsPage() {
 
   useEffect(() => {
     async function loadTest() {
-      setStudents([]); setResults({});
+      setStudents([]); setResults({}); setSelectedResultIds([]);
       const selected = tests.find((item) => item.id === testId);
       if (!selected) return;
       setBatchId(selected.batch_id);
@@ -156,7 +156,7 @@ export default function TestsPage() {
     {selectedTest && <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">{selectedTest.title}</h2><p className="text-xs text-slate-500">{dateLabel(selectedTest.test_date)} · Out of {selectedTest.max_marks}</p></div><div className="flex flex-wrap gap-2"><button onClick={() => void saveResults()} disabled={saving || !students.length} className={primary}>{saving ? "Saving…" : "Save marks"}</button><button onClick={() => setSelectedResultIds(selectedResultIds.length===students.length?[]:students.map(student=>student.id))} className={secondary}>{selectedResultIds.length===students.length?"Clear selection":"Select all"}</button><button onClick={() => void queueResults()} disabled={saving || !selectedResultIds.length} className={secondary}>Send results</button></div></div>
       {!students.length ? <p className="mt-5 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">No active students in this batch yet.</p> : <div className="mt-4 space-y-2">
-        {withRanks.map((student) => <div key={student.id} className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800 sm:grid-cols-[minmax(0,1fr)_100px_76px]">
+        {withRanks.map((student) => <div key={student.id} className="grid grid-cols-[24px_minmax(0,1fr)_88px] items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800 sm:grid-cols-[24px_minmax(0,1fr)_100px_76px]">
           <input aria-label={"Select "+student.name+" for result message"} type="checkbox" checked={selectedResultIds.includes(student.id)} onChange={e=>setSelectedResultIds(old=>e.target.checked?[...old,student.id]:old.filter(id=>id!==student.id))}/><div className="min-w-0"><p className="truncate text-sm font-bold">{student.name}</p><p className="text-xs text-slate-500">{student.enrolment_id}</p></div>
           <input aria-label={"Marks for " + student.name} type="number" min="0" max={selectedTest.max_marks} step="0.5" inputMode="decimal" placeholder="Marks" value={results[student.id] ?? ""} onChange={(e) => setResults((current) => ({ ...current, [student.id]: e.target.value }))} className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-center text-sm font-bold dark:border-slate-700 dark:bg-slate-950"/>
           <div className="col-span-2 flex items-center justify-between text-xs font-semibold text-slate-500 sm:col-span-1 sm:block"><span>{student.percentage === null ? "—" : student.percentage.toFixed(1) + "%"}</span><span className="sm:ml-2">{student.rank === null ? "Unranked" : "#" + student.rank}</span></div>
