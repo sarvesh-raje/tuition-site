@@ -58,11 +58,9 @@ export default function TestsPage() {
     setBatches(batchRows);
     setTests(mapped);
     setCoachingName(settingResult.data?.coaching_name || "MV²");
-    setNewBatchIds((current) => current.length ? current : batchRows.map((b) => b.id));
-    if (!selectedTestId && mapped.length) setSelectedTestId(mapped[0].id);
-    if (selectedTestId && !mapped.some((t) => t.id === selectedTestId)) setSelectedTestId(mapped[0]?.id || "");
+    setSelectedTestId((current) => current && mapped.some((t) => t.id === current) ? current : mapped[0]?.id || "");
     setLoading(false);
-  }, [supabase, selectedTestId]);
+  }, [supabase]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -86,8 +84,8 @@ export default function TestsPage() {
       else if (row.marks !== null) map[row.student_id] = String(row.marks);
     }
     setMarks(map); setAbsent(absentIds);
-    setSelectedGroups((current) => current.length ? current.filter((id) => groups.some((g) => g.id === id)) : groups.map((g) => g.id));
-  }, [selectedTest?.id, selectedTest?.batch_ids.join(","), supabase]);
+    setSelectedGroups([]);
+  }, [selectedTest?.id, selectedTest?.batch_ids.join(","), batches, supabase]);
 
   useEffect(() => { void loadRegister(); }, [loadRegister]);
 
