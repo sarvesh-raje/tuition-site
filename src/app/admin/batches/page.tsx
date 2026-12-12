@@ -162,7 +162,7 @@ export default function BatchesPage() {
       openEditBatch(batch);
       window.history.replaceState({}, "", "/admin/batches");
     }
-  }, [loading, batchModal, batches]);
+  }, [loading, batchModal, batches, openEditBatch]);
 
   async function saveBatch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -234,6 +234,17 @@ export default function BatchesPage() {
     setError("");
     setStudentModal(true);
   }
+  useEffect(() => {
+    if (loading || studentModal) return;
+    const studentId = new URLSearchParams(window.location.search).get("student");
+    if (!studentId) return;
+    const student = students.find((item) => item.id === studentId);
+    if (student) {
+      openEditStudent(student);
+      window.history.replaceState({}, "", "/admin/batches");
+    }
+  }, [loading, studentModal, students]);
+
   async function saveStudent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!studentDraft.batch_id) { setError("Choose a batch for this student."); return; }
