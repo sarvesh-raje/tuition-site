@@ -52,7 +52,7 @@ export default function MessagesClient({initialType="",initialTestId=""}:{initia
  function openCurrent(){if(!current||!currentStudent)return;const n=phone(currentStudent.parent_phone);if(!n){setError("Add a valid parent phone number for "+currentStudent.name+".");return;}window.open(buildWhatsAppLink(n,current.text),"_blank","noopener,noreferrer");}
  async function markSent(){
   if(!current)return;
-  const {error:e}=await supabase.from("message_queue").update({sent:true,status:"sent",sent_at:new Date().toISOString()}).eq("id",current.id);
+  const {error:e}=await supabase.from("message_queue").update({text:current.text,sent:true,status:"sent",sent_at:new Date().toISOString()}).eq("id",current.id);
   if(e){setError(e.message);return;}
   const next=step+1;setItems(old=>old.map(x=>x.id===current.id?{...x,sent:true}:x));setStep(next);
   if(next>=selected.length){setNotice("Guided sending list completed.");setSelected([]);setStep(0);}
