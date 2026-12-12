@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/brand-logo";
 import ThemeToggle from "@/components/theme-toggle";
@@ -14,7 +15,7 @@ export default function LoginPage() {
   }
   return <main className="relative flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top_left,#dcebe8,transparent_55%),#f5f8fc] px-5 py-10 dark:bg-slate-950"><div className="absolute right-5 top-5"><ThemeToggle/></div>
     <form onSubmit={submit} className="w-full max-w-[430px] rounded-[2rem] border border-white bg-white/95 p-7 shadow-[0_24px_80px_-30px_rgba(35,31,100,.18)] dark:border-slate-800 dark:bg-slate-900 sm:p-10">
-      <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#355b83] transition hover:text-[#1c355c] dark:text-[#9ac7bd]">← <span>Back to MV²</span></a>
+      <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#355b83] transition hover:text-[#1c355c] dark:text-[#9ac7bd]">← <span>Back to MV²</span></Link>
       <div className="mt-9 text-[#11132f] dark:text-white"><BrandLogo name="MV²" /></div>
       <p className="mt-9 text-[11px] font-extrabold uppercase tracking-[.2em] text-[#554bd4]">PRIVATE TEACHER PORTAL</p>
       <h1 className="mt-2 text-[2rem] font-extrabold leading-tight text-[#11132f] dark:text-white">Welcome back.</h1>
