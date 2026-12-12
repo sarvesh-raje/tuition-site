@@ -1,24 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
-/* Keep OS dark-mode preferences from activating dark surfaces without a matching theme toggle. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root { color-scheme: light; --ink: #10132b; --muted: #535b75; --accent: #5145e5; --line: #e2e6f0; }
+:root { color-scheme: light; --ink: #14213d; --muted: #58677e; --main: #243b72; --accent: #8bcfbd; --paper: #f7f9fc; --line: #dce4ef; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: #f5f6fb; color: var(--ink); font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-h1,h2,h3,h4 { font-family: "Manrope", "DM Sans", ui-sans-serif, sans-serif; letter-spacing: -.045em; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.dark { color-scheme: dark; }
+.dark body { background: #0c1425; color: #e6edf7; }
+h1,h2,h3,h4 { font-family: "Sora", "DM Sans", ui-sans-serif, sans-serif; letter-spacing: -.045em; }
 button,input,textarea,select { font: inherit; }
 a { -webkit-tap-highlight-color: transparent; }
-::selection { background: #c7c3ff; color: #17134f; }
-.brand-mark { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; overflow: hidden; border-radius: 16px; background: linear-gradient(145deg,#24205f,#5045dc 64%,#827bff); color: #fff; font-family: "Manrope",sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.09em; box-shadow: 0 9px 24px #29236c35; }
+::selection { background: #c4e9df; color: #102a36; }
+.brand-mark { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; overflow: hidden; border-radius: 14px; background: linear-gradient(145deg,#162746,#29477f 72%,#477e8d); color: #fff; font-family: "Sora",sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.09em; box-shadow: 0 8px 22px #1627462a; }
 .brand-mark sup { position: absolute; top: 6px; right: 7px; margin: 0; font-size: 10px; line-height: 1; letter-spacing: 0; }
-.hero-panel { background: radial-gradient(ellipse at 82% 16%,#5d56e8 0%,transparent 37%), linear-gradient(118deg,#10112f 0%,#211e60 55%,#3832a4 100%); }
-.hero-orb { position: absolute; border: 1px solid #ffffff20; border-radius: 9999px; pointer-events: none; }
-.hero-orb-one { width: 390px; height: 390px; right: -95px; top: -135px; box-shadow: 0 0 0 36px #ffffff09,0 0 0 78px #ffffff06; }
-.hero-orb-two { width: 220px; height: 220px; right: 110px; bottom: -155px; background: #a5a0ff16; }
-.hero-equation { position: absolute; right: 7%; bottom: 13%; color: #ffffff19; font-size: clamp(2rem,5vw,4.5rem); font-weight: 800; letter-spacing: -.08em; transform: rotate(-12deg); user-select: none; }
-.section-eyebrow { color: #5145d8; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
-.teacher-avatar { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: linear-gradient(145deg,#e5e7ff,#c9c7ff); color: #302a91; font-family: "Manrope",sans-serif; font-size: 13px; font-weight: 800; }
+.hero-panel { position: relative; isolation: isolate; color: #15233f; background-color: #edf4fb; background-image: linear-gradient(#29436d0c 1px,transparent 1px),linear-gradient(90deg,#29436d0c 1px,transparent 1px); background-size: 28px 28px; border: 1px solid #d7e3f0; }
+.dark .hero-panel { background-color: #14243b; background-image: linear-gradient(#d9e9ff0d 1px,transparent 1px),linear-gradient(90deg,#d9e9ff0d 1px,transparent 1px); border-color: #263a56; color: #eff6ff; }
+.hero-orb { position: absolute; border: 1px solid #29436d35; border-radius: 9999px; pointer-events: none; animation: math-float 12s ease-in-out infinite; }
+.hero-orb-one { width: 300px; height: 300px; right: -65px; top: -105px; box-shadow: 0 0 0 28px #29436d08,0 0 0 62px #29436d06; }
+.hero-orb-two { width: 160px; height: 160px; right: 150px; bottom: -115px; background: #8bcfbd24; animation-delay: -5s; }
+.hero-equation { position: absolute; right: 7%; bottom: 13%; color: #29436d32; font-size: clamp(2rem,5vw,4.5rem); font-weight: 800; letter-spacing: -.08em; transform: rotate(-12deg); user-select: none; }
+.dark .hero-equation { color: #c9e3ff35; }
+.math-doodle { position: absolute; pointer-events: none; color: #34577e; opacity: .45; }
+.dark .math-doodle { color: #b9d5ef; opacity: .38; }
+.handwritten-accent { font-family: "Caveat", cursive; font-weight: 700; }
+.section-eyebrow { color: #355b83; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.dark .section-eyebrow { color: #9ac7bd; }
+.teacher-avatar { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: #dceee9; color: #1b4e53; font-family: "Sora",sans-serif; font-size: 13px; font-weight: 800; }
 .batch-card { box-shadow: 0 6px 22px #171b3b0a; }
+@keyframes math-float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-9px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+@media print { body { background: #fff !important; color: #111 !important; } }
