@@ -11,97 +11,6 @@ async function ownerClient() {
   return { supabase, ownerId: user.id };
 }
 
-export async function saveBatch(formData: FormData) {
-  const { supabase, ownerId } = await ownerClient();
-  const id = String(formData.get("id") || "");
-  const days = formData.getAll("days").map(String);
-  const payload = {
-    owner_id: ownerId,
-    class_level: Number(formData.get("class_level")),
-    name: String(formData.get("name") || "").trim(),
-    days,
-    start_time: String(formData.get("start_time") || ""),
-    end_time: String(formData.get("end_time") || ""),
-    ...(id ? {} : { status: "active" })
-  };
-  if (!payload.name || !payload.days.length || !payload.start_time || !payload.end_time) throw new Error("Complete all required batch fields.");
-  if (payload.end_time <= payload.start_time) throw new Error("End time must be later than start time.");
-  const result = id
-    ? await supabase.from("batches").update(payload).eq("id", id).eq("owner_id", ownerId)
-    : await supabase.from("batches").insert(payload);
-  if (result.error) throw new Error(result.error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/batches"); revalidatePath("/admin/students");
-}
-
-export async function archiveBatch(formData: FormData) {
-  const { supabase, ownerId } = await ownerClient();
-  const { error } = await supabase.from("batches").update({ status: "archived" }).eq("id", String(formData.get("id"))).eq("owner_id", ownerId);
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/batches");
-}
-
-export async function saveStudent(formData: FormData) {
-  const { supabase, ownerId } = await ownerClient();
-  const payload = {
-    owner_id: ownerId,
-    enrolment_id: String(formData.get("enrolment_id") || "").trim(),
-    name: String(formData.get("name") || "").trim(),
-    student_phone: String(formData.get("student_phone") || "").trim(),
-    parent_name: String(formData.get("parent_name") || "").trim(),
-    parent_phone: String(formData.get("parent_phone") || "").trim(),
-    batch_id: String(formData.get("batch_id") || "") || null
-  };
-  if (!payload.name || !payload.enrolment_id) throw new Error("Enter a valid student name and enrolment ID.");
-  const { error } = await supabase.from("students").insert(payload);
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/payments");
-}
-
-export async function updateStudent(formData: FormData) {
-  const { supabase, ownerId } = await ownerClient();
-  const id = String(formData.get("id") || "");
-  const payload = {
-    enrolment_id: String(formData.get("enrolment_id") || "").trim(),
-    name: String(formData.get("name") || "").trim(),
-    student_phone: String(formData.get("student_phone") || "").trim(),
-    parent_name: String(formData.get("parent_name") || "").trim(),
-    parent_phone: String(formData.get("parent_phone") || "").trim(),
-    batch_id: String(formData.get("batch_id") || "") || null
-  };
-  if (!id || !payload.name || !payload.enrolment_id) throw new Error("Enter a valid student name and enrolment ID.");
-  const { error } = await supabase.from("students").update(payload).eq("id", id).eq("owner_id", ownerId);
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance"); revalidatePath("/admin/payments");
-}
-
-export async function archiveStudent(formData: FormData) {
-  const { supabase, ownerId } = await ownerClient();
-  const { error } = await supabase.from("students").update({ is_active: false }).eq("id", String(formData.get("id"))).eq("owner_id", ownerId);
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance");
-}
-
-export async function restoreStudent(formData: FormData) {
-  const { supabase, ownerId } = await ownerClient();
-  const { error } = await supabase.from("students").update({ is_active: true }).eq("id", String(formData.get("id"))).eq("owner_id", ownerId);
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/students"); revalidatePath("/admin/attendance");
-}
-
-export async function markAttendance(formData: FormData) {
-  const { supabase, ownerId } = await ownerClient();
-  const date = String(formData.get("date") || new Date().toISOString().slice(0, 10));
-  const studentId = String(formData.get("student_id") || "");
-  const status = String(formData.get("status") || "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !studentId || !["present", "absent", "late"].includes(status)) throw new Error("Choose a valid date, student and attendance status.");
-  const { error } = await supabase.from("attendance").upsert(
-    { owner_id: ownerId, student_id: studentId, date, status },
-    { onConflict: "student_id,date" }
-  );
-  if (error) throw new Error(error.message);
-  revalidatePath("/admin"); revalidatePath("/admin/attendance");
-}
-
 export async function confirmPayment(formData: FormData): Promise<string> {
   const { supabase, ownerId } = await ownerClient();
   const studentId = String(formData.get("student_id") || "");
@@ -126,14 +35,13 @@ export async function confirmPayment(formData: FormData): Promise<string> {
 export async function updateSettings(formData: FormData) {
   const { supabase, ownerId } = await ownerClient();
   const payload = {
-    coaching_name: String(formData.get("coaching_name") || "mv²").trim(),
-    teacher_name: String(formData.get("teacher_name") || "Mr. Vivekanand Suryawanshi").trim(),
+    coaching_name: String(formData.get("coaching_name") || "").trim(),
     tagline: String(formData.get("tagline") || "").trim(),
     teacher_phone: String(formData.get("teacher_phone") || "").trim(),
     address: String(formData.get("address") || "").trim()
   };
+  if (!payload.coaching_name) throw new Error("Enter a coaching name.");
   const { error } = await supabase.from("settings").upsert({ ...payload, owner_id: ownerId }, { onConflict: "owner_id" });
   if (error) throw new Error(error.message);
   revalidatePath("/"); revalidatePath("/admin"); revalidatePath("/admin/settings");
 }
-
