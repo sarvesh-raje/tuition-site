@@ -27,7 +27,7 @@ export default async function AdminHome(){
   ["Attendance","Record attendance, combine batches and cancel classes","/admin/attendance"],
   ["Payments","Record payments and share receipts","/admin/payments"],
   ["Tests & results","Create tests, enter marks and share results","/admin/tests"],
-  ["Announcements","Prepare messages for parents on WhatsApp","/admin/announcements"],
+  ["Message Center","Review, edit and send parent messages","/admin/messages"],
   ["Settings","Update coaching details and contact number","/admin/settings"]
  ];
  return <main className="min-h-screen px-5 pb-24 pt-8 sm:px-8"><div className="mx-auto max-w-5xl">
