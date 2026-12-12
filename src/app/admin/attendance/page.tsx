@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type Batch = { id: string; name: string; class_level: number; status: "active" | "archived" };
-type Student = { id: string; name: string; enrolment_id: string; batch_id: string };
+type Student = { id: string; name: string; enrolment_id: string; batch_id: string; parent_name?: string | null; parent_phone?: string | null };
 type AttendanceStatus = "present" | "absent" | "late";
 type HistoryItem = { date: string; status: AttendanceStatus };
 type StudentHistory = { total: number; attended: number; percentage: number; items: HistoryItem[] };
