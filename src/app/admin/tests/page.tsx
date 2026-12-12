@@ -72,7 +72,7 @@ export default function TestsPage() {
     if (!selectedTest) { setStudents([]); setMarks({}); setAbsent([]); return; }
     if (!selectedTest.batch_ids.length) { setStudents([]); return; }
     const [{ data: studentRows, error: studentError }, { data: markRows, error: markError }] = await Promise.all([
-      supabase.from("students").select("id,name,enrolment_id,batch_id,report_token").in("batch_id", selectedTest.batch_ids).eq("is_active", true).order("name"),
+      supabase.from("students").select("id,name,enrolment_id,batch_id,report_token").in("batch_id", selectedTest.batch_ids).order("name"),
       supabase.from("test_marks").select("student_id,marks,absent").eq("test_id", selectedTest.id)
     ]);
     if (studentError || markError) { setError(studentError?.message || markError?.message || "Could not load marks."); return; }
