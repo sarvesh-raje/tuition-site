@@ -131,7 +131,7 @@ export async function queueReceipt(receiptToken: string, studentId: string, orig
     supabase.from("settings").select("coaching_name").eq("owner_id", ownerId).maybeSingle()
   ]);
   if (paymentError || !payment || studentError || !student) throw new Error("Could not prepare this receipt message.");
-  if (!/^https?:\\/\\//.test(origin)) throw new Error("Invalid site address.");
+  if (!origin.startsWith("https://") && !origin.startsWith("http://")) throw new Error("Invalid site address.");
   const message = "Namaste " + (student.parent_name || "Parent") + ", " + student.name + " payment receipt from " + (settings?.coaching_name || "MV²") + ": " + origin + "/receipt/" + payment.receipt_token;
   const { error } = await supabase.from("message_queue").insert({
     owner_id: ownerId, student_id: studentId, type: "receipt", text: message, sent: false, status: "queued"
