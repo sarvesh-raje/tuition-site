@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import BrandLogo from "@/components/brand-logo";
 import ThemeToggle from "@/components/theme-toggle";
 
 const items = [
@@ -15,8 +18,11 @@ const items = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [coachingName, setCoachingName] = useState("MV²");
+  useEffect(() => { const supabase = createClient(); void supabase.from("settings").select("coaching_name").maybeSingle().then(({ data }) => { if (data?.coaching_name?.trim()) setCoachingName(data.coaching_name.trim()); }); }, []);
   return (
     <>
+      <div className="mx-auto max-w-5xl px-4 pt-3"><BrandLogo name={coachingName}/></div>
       <div className="min-h-screen pb-24 sm:pb-28">{children}</div>
       <nav aria-label="Teacher navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/90 bg-white/95 px-1 pt-2 shadow-[0_-10px_35px_-25px_rgba(15,23,42,.4)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95" style={{ paddingBottom: "max(env(safe-area-inset-bottom), .5rem)" }}>
         <div className="mx-auto grid max-w-3xl grid-cols-6 gap-1">
