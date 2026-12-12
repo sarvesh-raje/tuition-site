@@ -59,10 +59,12 @@ export default function AttendancePage() {
   useEffect(() => { void loadBatches(); }, [loadBatches]);
 
   const effectiveBatchIds = mode === "single" ? (batchId ? [batchId] : []) : selectedBatchIds;
+  const effectiveBatchKey = effectiveBatchIds.join(",");
   const loadRegister = useCallback(async () => {
+    const batchIds = effectiveBatchKey ? effectiveBatchKey.split(",") : [];
     setStudents([]); setHistory({}); setMarks({});
-    if (!effectiveBatchIds.length) return;
-    const { data: studentRows, error: studentError } = await supabase.from("students").select("id,name,enrolment_id,parent_name,parent_phone,batch_id").in("batch_id", effectiveBatchIds).order("name");
+    if (!batchIds.length) return;
+    const { data: studentRows, error: studentError } = await supabase.from("students").select("id,name,enrolment_id,parent_name,parent_phone,batch_id").in("batch_id", batchIds).order("name");
     if (studentError) { setError(studentError.message); return; }
     const list = (studentRows || []) as Student[];
     setStudents(list);
@@ -84,7 +86,7 @@ export default function AttendancePage() {
       grouped[student.id] = { total: items.length, attended, percentage: items.length ? Math.round(attended / items.length * 100) : 0, items };
     }
     setHistory(grouped);
-  }, [effectiveBatchIds.join(","), date, supabase]);
+  }, [effectiveBatchKey, date, supabase]);
 
   useEffect(() => { void loadRegister(); }, [loadRegister]);
 
