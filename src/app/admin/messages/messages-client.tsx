@@ -91,9 +91,12 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
       if (document.visibilityState !== "visible") return;
       try {
         const raw = window.localStorage.getItem(progressKey(activeMessageId));
-        if (raw && JSON.parse(raw).waiting === true) {
-          window.localStorage.setItem(progressKey(activeMessageId), JSON.stringify({ index: currentIndex, waiting: false }));
-          setDidReturn(true);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.waiting === true || saved.returned === true && saved.index === currentIndex) {
+            window.localStorage.setItem(progressKey(activeMessageId), JSON.stringify({ index: currentIndex, waiting: false, returned: true }));
+            setDidReturn(true);
+          }
         }
       } catch { /* Ignore unavailable local storage. */ }
     };
@@ -180,7 +183,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     setTargets((old) => old.map((item) => item.id === currentTarget.id ? { ...item, status, sent_at: status === "sent" ? new Date().toISOString() : null } : item));
     setMessages((old) => old.map((item) => item.id === activeMessage.id ? { ...item, current_target_index: nextIndex, completed_at: completed ? new Date().toISOString() : null } : item));
     setCurrentIndex(nextIndex); setDidReturn(false); setCopyFallback(false); setSaving(false);
-    try { window.localStorage.setItem(progressKey(activeMessage.id), JSON.stringify({ index: nextIndex, waiting: false })); } catch { /* Ignore unavailable local storage. */ }
+    try { window.localStorage.setItem(progressKey(activeMessage.id), JSON.stringify({ index: nextIndex, waiting: false, returned: false })); } catch { /* Ignore unavailable local storage. */ }
     if (completed) setMode("summary");
   }
 
