@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Batch = { id: string; name: string; class_level: number; status: "active" | "archived" };
 type Student = { id: string; name: string; enrolment_id: string; parent_name: string; parent_phone: string; batch_id: string };
 type AttendanceStatus = "present" | "absent" | "late";
-type QueuedMessage = { id: string; student_id: string; text: string; sent: boolean; created_at: string };
 type HistoryItem = { date: string; status: AttendanceStatus };
 type StudentHistory = { total: number; attended: number; percentage: number; items: HistoryItem[] };
 
@@ -30,22 +29,15 @@ export default function AttendancePage() {
   const [date, setDate] = useState(localDateValue());
   const [marks, setMarks] = useState<Record<string, AttendanceStatus>>({});
   const [history, setHistory] = useState<Record<string, StudentHistory>>({});
-  const [messages, setMessages] = useState<QueuedMessage[]>([]);
-  const [cancelMessages, setCancelMessages] = useState<QueuedMessage[]>([]);
   const [coachingName, setCoachingName] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [queue, setQueue] = useState<QueuedMessage[]>([]);
-  const [queueIndex, setQueueIndex] = useState(0);
-  const [queueWaiting, setQueueWaiting] = useState(false);
-  const [queueTitle, setQueueTitle] = useState("Absence alerts");
+  const [showAbsenceReview, setShowAbsenceReview] = useState(false);
+  const [showCancelReview, setShowCancelReview] = useState(false);
   const [cancelNote, setCancelNote] = useState("");
   const [showCancel, setShowCancel] = useState(false);
-  const waitingRef = useRef(false);
-  const queueRef = useRef<QueuedMessage[]>([]);
-  const indexRef = useRef(0);
 
   const loadBatches = useCallback(async () => {
     setLoading(true);
@@ -67,21 +59,13 @@ export default function AttendancePage() {
 
   const effectiveBatchIds = mode === "single" ? (batchId ? [batchId] : []) : selectedBatchIds;
   const loadRegister = useCallback(async () => {
-    setStudents([]); setHistory({}); setMessages([]); setCancelMessages([]); setMarks({});
+    setStudents([]); setHistory({}); setMarks({});
     if (!effectiveBatchIds.length) return;
-    const [{ data: studentRows, error: studentError }, { data: queueRows, error: queueError }, { data: cancelRows, error: cancelError }] = await Promise.all([
-      supabase.from("students").select("id,name,enrolment_id,parent_name,parent_phone,batch_id").in("batch_id", effectiveBatchIds).eq("is_active", true).order("name"),
-      supabase.from("message_queue").select("id,student_id,text,sent,created_at").eq("owner_id", userId).eq("type", "attendance_absence:" + date).order("created_at"),
-      supabase.from("message_queue").select("id,student_id,text,sent,created_at").eq("owner_id", userId).eq("type", "class_cancelled:" + date).order("created_at")
-    ]);
+    const { data: studentRows, error: studentError } = await supabase.from("students").select("id,name,enrolment_id,parent_name,parent_phone,batch_id").in("batch_id", effectiveBatchIds).eq("is_active", true).order("name");
     if (studentError) { setError(studentError.message); return; }
-    if (queueError) setError(queueError.message);
-    if (cancelError) setError(cancelError.message);
     const list = (studentRows || []) as Student[];
     setStudents(list);
     const ids = list.map((student) => student.id);
-    setMessages(((queueRows || []) as QueuedMessage[]).filter((row) => ids.includes(row.student_id)));
-    setCancelMessages(((cancelRows || []) as QueuedMessage[]).filter((row) => ids.includes(row.student_id)));
     if (!ids.length) return;
     const [{ data: historyRows, error: historyError }, { data: cancelledRows, error: daysError }] = await Promise.all([
       supabase.from("attendance").select("student_id,date,status").in("student_id", ids).order("date", { ascending: false }),
@@ -105,15 +89,6 @@ export default function AttendancePage() {
 
   function markStudent(studentId: string, status: AttendanceStatus) { setMarks((current) => ({ ...current, [studentId]: status })); }
   function markAllPresent() { setMarks(Object.fromEntries(students.map((student) => [student.id, "present" as const]))); }
-
-  async function refreshMessages(type: "attendance" | "cancel") {
-    const queueType = (type === "attendance" ? "attendance_absence:" : "class_cancelled:") + date;
-    const { data } = await supabase.from("message_queue").select("id,student_id,text,sent,created_at").eq("owner_id", userId).eq("type", queueType).order("created_at");
-    const ids = new Set(students.map((student) => student.id));
-    const filtered = ((data || []) as QueuedMessage[]).filter((message) => ids.has(message.student_id));
-    if (type === "attendance") setMessages(filtered); else setCancelMessages(filtered);
-    return filtered.filter((message) => !message.sent);
-  }
 
   async function saveAttendance() {
     if (!effectiveBatchIds.length || !students.length) return;
@@ -139,7 +114,7 @@ export default function AttendancePage() {
     }
     setSaving(false);
     setNotice("Attendance saved for " + marked.length + " students.");
-    await refreshMessages("attendance");
+    setShowAbsenceReview(rows.length > 0);
     await loadRegister();
   }
 
@@ -165,59 +140,13 @@ export default function AttendancePage() {
         if (queueError) { setSaving(false); setError(queueError.message); return; }
       }
     }
-    setSaving(false); setShowCancel(false);
+    setSaving(false); setShowCancel(false); setShowCancelReview(ids.length > 0);
     setNotice("Class cancellation recorded. Attendance percentages exclude this day.");
     await loadRegister();
   }
 
-  function openWhatsApp(message: QueuedMessage) {
-    const student = students.find((item) => item.id === message.student_id);
-    const phone = whatsappNumber(student?.parent_phone || "");
-    if (!phone) { setError("Add a valid parent phone number for " + (student?.name || "this student") + " before opening WhatsApp."); return; }
-    const opened = window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(message.text), "_blank");
-    if (!opened) { setError("Your browser blocked the WhatsApp tab. Allow pop-ups and tap Send next again."); return; }
-    opened.opener = null;
-    setError(""); setQueueWaiting(true); waitingRef.current = true;
-  }
-
-  function startQueue(items: QueuedMessage[], title: string) {
-    if (!items.length) return;
-    queueRef.current = items; indexRef.current = 0; waitingRef.current = false;
-    setQueue(items); setQueueIndex(0); setQueueTitle(title); setQueueWaiting(false);
-    openWhatsApp(items[0]);
-  }
-
-  function skipQueueItem() {
-    waitingRef.current = false; setQueueWaiting(false);
-    const next = indexRef.current + 1; indexRef.current = next; setQueueIndex(next);
-    if (next >= queueRef.current.length) { setQueue([]); setNotice("Guided queue completed. Skipped messages remain unsent."); }
-  }
-
-  useEffect(() => {
-    async function onReturn() {
-      if (document.visibilityState !== "visible" || !waitingRef.current || !queueRef.current[indexRef.current]) return;
-      waitingRef.current = false; setQueueWaiting(false);
-      const current = queueRef.current[indexRef.current];
-      const { error: updateError } = await supabase.from("message_queue").update({ sent: true }).eq("id", current.id).eq("owner_id", userId);
-      if (updateError) { setError("Could not update the message status: " + updateError.message); return; }
-      setQueue((items) => items.map((item) => item.id === current.id ? { ...item, sent: true } : item));
-      setMessages((items) => items.map((item) => item.id === current.id ? { ...item, sent: true } : item));
-      setCancelMessages((items) => items.map((item) => item.id === current.id ? { ...item, sent: true } : item));
-      const next = indexRef.current + 1; indexRef.current = next; setQueueIndex(next);
-      if (next >= queueRef.current.length) { setQueue([]); setNotice("Guided queue completed."); }
-    }
-    window.addEventListener("focus", onReturn);
-    document.addEventListener("visibilitychange", onReturn);
-    return () => { window.removeEventListener("focus", onReturn); document.removeEventListener("visibilitychange", onReturn); };
-  }, [supabase, userId]);
-
   const selectedBatches = batches.filter((batch) => effectiveBatchIds.includes(batch.id));
-  const absentMessages = messages.filter((message) => !message.sent && students.some((student) => student.id === message.student_id));
-  const unnotifiedCancelMessages = cancelMessages.filter((message) => !message.sent && students.some((student) => student.id === message.student_id));
   const markedCount = Object.keys(marks).filter((id) => students.some((student) => student.id === id)).length;
-  const currentQueueItem = queue[queueIndex];
-  const currentStudent = currentQueueItem && students.find((student) => student.id === currentQueueItem.student_id);
-  const currentPhone = whatsappNumber(currentStudent?.parent_phone || "");
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-7 sm:pt-9">
@@ -237,9 +166,7 @@ export default function AttendancePage() {
             <div className="sticky bottom-3 z-10 mt-5 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"><p className="pl-2 text-xs font-semibold text-slate-500">{markedCount}/{students.length} marked</p><button type="button" onClick={() => void saveAttendance()} disabled={saving || !markedCount} className={primary}>{saving ? "Saving…" : "Save attendance"}</button></div>
           </section>
           <section className={panel + " mt-8"}><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">Class cancelled today</h2><p className="mt-1 text-xs text-slate-500">Applies to the currently selected batch or batches. Cancelled days are excluded from attendance totals.</p></div><button type="button" onClick={() => setShowCancel(!showCancel)} className={secondary}>{showCancel ? "Close" : "Cancel selected class(es)"}</button></div>{showCancel && <div className="mt-4"><label className="block text-sm font-semibold">Note (optional)<input value={cancelNote} onChange={(event) => setCancelNote(event.target.value)} placeholder="Reason for cancellation" className={input} /></label><button type="button" disabled={saving} onClick={() => void cancelSelectedClasses()} className={primary + " mt-3 w-full"}>{saving ? "Saving…" : "Confirm class cancellation"}</button></div>}</section>
-          <section className="mt-8"><div className="mb-3"><h2 className="text-xl font-extrabold">Parent notifications</h2><p className="mt-1 text-sm text-slate-500">WhatsApp opens one parent chat at a time. Messages are not sent automatically.</p></div><div className="grid gap-3 sm:grid-cols-2"><div className={panel}><h3 className="font-bold">Absence alerts</h3><p className="mt-1 text-sm text-slate-500">{absentMessages.length} to notify</p>{absentMessages.length > 0 && <button type="button" onClick={() => startQueue(absentMessages, "Absence alerts")} className={primary + " mt-3 w-full"}>Send all absent alerts ({absentMessages.length})</button>}</div><div className={panel}><h3 className="font-bold">Class cancellation</h3><p className="mt-1 text-sm text-slate-500">{unnotifiedCancelMessages.length} to notify</p>{unnotifiedCancelMessages.length > 0 && <button type="button" onClick={() => startQueue(unnotifiedCancelMessages, "Class cancellation alerts")} className={primary + " mt-3 w-full"}>Notify parents ({unnotifiedCancelMessages.length})</button>}</div></div>
-            {queue.length > 0 && currentQueueItem && <div className={panel + " mt-4 border-indigo-200 dark:border-indigo-800"}><div className="flex items-center justify-between gap-3"><h3 className="font-extrabold">{queueTitle}</h3><span className="text-sm font-bold text-indigo-700">{Math.min(queueIndex + 1, queue.length)} of {queue.length}</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: (queueIndex / queue.length * 100) + "%" }} /></div><p className="mt-4 text-lg font-extrabold">{currentStudent?.name || "Student"}</p><p className="mt-1 text-xs leading-5 text-slate-500">{currentQueueItem.text}</p>{!currentPhone && <p className="mt-2 text-xs font-bold text-rose-600">Add a valid parent phone number before continuing.</p>}{queueWaiting ? <p className="mt-3 text-sm font-semibold text-emerald-700">Return to this tab after reviewing and sending the WhatsApp message. The queue will advance automatically.</p> : <div className="mt-4 grid grid-cols-2 gap-3"><button type="button" onClick={() => openWhatsApp(currentQueueItem)} disabled={!currentPhone} className={primary}>Send next</button><button type="button" onClick={skipQueueItem} className={secondary}>Skip</button></div>}</div>}
-          </section>
+          <section className="mt-8 grid gap-3 sm:grid-cols-2">{showAbsenceReview && <a href={"/admin/messages?type=" + encodeURIComponent("attendance_absence:" + date)} className={primary}>Review absent alerts</a>}{showCancelReview && <a href={"/admin/messages?type=" + encodeURIComponent("class_cancelled:" + date)} className={primary}>Notify parents</a>}</section>
           <section className="mt-10"><div className="mb-4"><h2 className="text-xl font-extrabold">Student attendance history</h2><p className="mt-1 text-sm text-slate-500">Present and Late count as attended. Cancelled days are excluded.</p></div><div className="space-y-3">{students.map((student) => { const summary = history[student.id] || { total: 0, attended: 0, percentage: 0, items: [] }; return <details key={student.id} className={panel}><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3"><div><p className="font-extrabold">{student.name}</p><p className="mt-1 text-xs text-slate-500">{summary.attended} attended of {summary.total} recorded classes</p></div><div className="text-right"><p className="text-2xl font-black text-indigo-600">{summary.total ? summary.percentage + "%" : "—"}</p><p className="text-[11px] font-semibold text-slate-400">Attendance</p></div></summary><div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">{summary.items.length ? <div className="space-y-2">{summary.items.slice(0, 12).map((item) => <div key={item.date} className="flex items-center justify-between text-sm"><span className="text-slate-500">{displayDate(item.date)}</span><span className={"rounded-full px-3 py-1 text-xs font-bold " + (item.status === "present" ? "bg-emerald-50 text-emerald-700" : item.status === "absent" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700")}>{statusLabel(item.status)}</span></div>)}</div> : <p className="text-sm text-slate-500">No attendance records yet.</p>}</div></details>; })}</div></section>
         </>}
         <footer className="mt-14 border-t border-slate-200 pt-6 text-center text-xs font-medium text-slate-400">Designed &amp; created by Sarvesh Raje</footer>
