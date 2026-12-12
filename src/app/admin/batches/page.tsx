@@ -61,7 +61,7 @@ const blankStudent = (batch?: Batch): StudentDraft => ({
   class_level: String(batch?.class_level ?? "6"),
   batch_id: batch?.id ?? "",
 });
-const normalizePhone = (value: string) => { const digits = value.replace(/\\D/g, ""); return digits.length === 10 ? "91" + digits : digits; };
+const normalizePhone = (value: string) => { const digits = value.replace(/\D/g, ""); return digits.length === 10 ? "91" + digits : digits; };
 const inputClass = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-white";
 const labelClass = "block text-sm font-semibold text-slate-700 dark:text-slate-200";
 const primaryButton = "inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
