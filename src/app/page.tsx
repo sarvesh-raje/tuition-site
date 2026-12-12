@@ -10,7 +10,7 @@ export default async function Home() {
   try {
     const supabase = await createClient();
     const [{ data: settingRows }, { data: batchRows }] = await Promise.all([
-      supabase.from("settings").select("coaching_name,tagline,teacher_name,teacher_phone,address").limit(1),
+      supabase.from("settings").select("coaching_name,tagline,teacher_phone,address").limit(1),
       supabase.from("batches").select("id,class_level,name,days,start_time,end_time").eq("status", "active").order("class_level")
     ]);
     settings = settingRows?.[0] ?? null;
@@ -18,7 +18,6 @@ export default async function Home() {
   } catch { /* Keep the public page usable while setup is in progress. */ }
 
   const name = settings?.coaching_name || "mv²";
-  const teacher = settings?.teacher_name || "Mathematics teacher";
   const phone = (settings?.teacher_phone || "").replace(/[^0-9]/g, "");
   const whatsappPhone = phone.length === 10 ? "91" + phone : phone;
   const classTones: Record<number, string> = { 6: "bg-[#e7f0ff] text-[#294a76]", 7: "bg-[#e3f3ee] text-[#20564c]", 8: "bg-[#fff0dc] text-[#80501d]", 9: "bg-[#f0eaff] text-[#57408a]", 10: "bg-[#e8edf2] text-[#33485e]" };
@@ -49,11 +48,11 @@ export default async function Home() {
 
         <section className="mt-12 grid gap-8 sm:mt-16 sm:grid-cols-[.8fr_1.2fr] sm:items-start">
           <div>
-            <p className="section-eyebrow">YOUR TEACHER</p>
+            <p className="section-eyebrow">LEARN WITH MV²</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white">Learn with guidance.</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">Personal attention, clear explanations and practice that builds real understanding.</p>
             <div className="mt-6 flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:bg-slate-900">
-              <span className="teacher-avatar">VS</span><span><span className="block text-sm font-bold text-slate-900 dark:text-white">{teacher}</span><span className="mt-0.5 block text-xs text-slate-500">Mathematics teacher</span></span>
+              <span className="teacher-avatar">MV²</span><span><span className="block text-sm font-bold text-slate-900 dark:text-white">Personal maths guidance</span><span className="mt-0.5 block text-xs text-slate-500">Clear concepts · Regular practice</span></span>
             </div>
             {settings?.address && <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">⌖ {settings.address}</p>}
             {phone && <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800"><span className="font-semibold text-slate-600 dark:text-slate-300">Payments go to {settings?.teacher_phone}</span><CopyButton value={settings?.teacher_phone || phone} label="Copy number"/></div>}
