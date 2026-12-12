@@ -15,6 +15,7 @@ const primary = "inline-flex min-h-12 items-center justify-center rounded-xl bg-
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700";
 const field = "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
 const progressKey = (id: string) => "mv2-group-message-" + id;
+const activeMessageKey = "mv2-active-group-message";
 
 export default function MessagesClient({ initialMessageId = "" }: Props) {
   const supabase = useMemo(() => createClient(), []);
@@ -58,12 +59,15 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     if (targetResult.error) setError(targetResult.error.message);
     setBatches(batchRows); setSettings({ coaching_name: settingResult.data?.coaching_name || "MV²", teacher_phone: settingResult.data?.teacher_phone || "" });
     setMessages(messageRows); setTargets((targetResult.data || []) as Target[]);
-    if (initialMessageId) {
-      const initial = messageRows.find((message) => message.id === initialMessageId);
+    let restoreMessageId = initialMessageId;
+    if (!restoreMessageId) { try { restoreMessageId = window.localStorage.getItem(activeMessageKey) || ""; } catch { /* Ignore unavailable local storage. */ } }
+    if (restoreMessageId) {
+      const initial = messageRows.find((message) => message.id === restoreMessageId);
       if (initial) {
-        const initialTargets = ((targetResult.data || []) as Target[]).filter((target) => target.group_message_id === initialMessageId).sort((a, b) => a.position - b.position);
+        const initialTargets = ((targetResult.data || []) as Target[]).filter((target) => target.group_message_id === restoreMessageId).sort((a, b) => a.position - b.position);
         const firstPending = initialTargets.findIndex((target) => target.status === "pending");
-        setActiveMessageId(initialMessageId);
+        setActiveMessageId(restoreMessageId);
+        try { window.localStorage.setItem(activeMessageKey, restoreMessageId); } catch { /* Ignore unavailable local storage. */ }
         setCurrentIndex(initial.current_target_index ?? (firstPending < 0 ? 0 : firstPending));
         setMode(initial.completed_at ? "summary" : "review");
       }
@@ -110,6 +114,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     window.addEventListener("pageshow", checkReturn);
     window.addEventListener("focus", checkReturn);
     document.addEventListener("visibilitychange", checkReturn);
+    checkReturn();
     return () => {
       window.removeEventListener("pageshow", checkReturn);
       window.removeEventListener("focus", checkReturn);
@@ -136,7 +141,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     const { data: inserted, error: targetError } = await supabase.from("group_message_targets").insert(targetRows).select("id,group_message_id,batch_id,status,sent_at,text,position");
     if (targetError) { setSaving(false); setError(targetError.message); return; }
     setMessages((old) => [message as Message, ...old]); setTargets((old) => [...old, ...((inserted || []) as Target[])]);
-    setActiveMessageId(message.id); setCurrentIndex(0); setMode("review"); setDidReturn(false); setCopyFallback(false); setSaving(false);
+    setActiveMessageId(message.id); try { window.localStorage.setItem(activeMessageKey, message.id); } catch { /* Ignore unavailable local storage. */ } setCurrentIndex(0); setMode("review"); setDidReturn(false); setCopyFallback(false); setSaving(false);
   }
 
   function navigateToCurrentGroup() {
@@ -215,6 +220,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
 
   function openMessage(message: Message) {
     setActiveMessageId(message.id);
+    try { window.localStorage.setItem(activeMessageKey, message.id); } catch { /* Ignore unavailable local storage. */ }
     setCurrentIndex(Math.max(0, Math.min(message.current_target_index || 0, targets.filter((target) => target.group_message_id === message.id).length - 1)));
     setMode(message.completed_at ? "summary" : "review");
     setDidReturn(false); setCopyFallback(false); setError("");
@@ -238,7 +244,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
         {mode === "summary" && <div className="mt-5 rounded-2xl bg-slate-50 p-5 dark:bg-slate-800"><h3 className="text-xl font-black">Sending summary</h3><div className="mt-3 grid grid-cols-2 gap-3"><div><p className="text-xs text-slate-500">Sent</p><p className="text-3xl font-black text-emerald-600">{sentCount}</p></div><div><p className="text-xs text-slate-500">Skipped</p><p className="text-3xl font-black text-amber-600">{skippedCount}</p></div></div>{skippedCount > 0 && <button type="button" onClick={() => void retrySkipped()} className={primary + " mt-4 w-full"}>Retry skipped</button>}</div>}
       </section>}
 
-      <section className={panel + " mt-6"}><div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">Recent group messages</h2><p className="text-xs text-slate-500">History and delivery decisions</p></div><button type="button" onClick={() => { setMode("compose"); setActiveMessageId(""); setDidReturn(false); setCopyFallback(false); }} className={secondary}>New message</button></div>{history.length ? <div className="mt-4 space-y-2">{history.map((message) => <button type="button" key={message.id} onClick={() => openMessage(message)} className="w-full rounded-xl border border-slate-200 p-3 text-left transition hover:border-indigo-300 dark:border-slate-700"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-extrabold uppercase tracking-wide text-indigo-600">{message.type}</span><span className="text-xs text-slate-500">{message.sent} sent · {message.skipped} skipped · {message.reached.length} groups</span></div><p className="mt-1 line-clamp-2 text-sm font-semibold">{message.text}</p><p className="mt-1 text-[11px] text-slate-400">{new Date(message.created_at).toLocaleString()}</p></button>)}</div> : <p className="mt-4 rounded-xl border border-dashed p-7 text-center text-sm text-slate-500">No group messages yet. Create an announcement or prepare one from Attendance or Results.</p>}</section>
+      <section className={panel + " mt-6"}><div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">Recent group messages</h2><p className="text-xs text-slate-500">History and delivery decisions</p></div><button type="button" onClick={() => { setMode("compose"); setActiveMessageId(""); try { window.localStorage.removeItem(activeMessageKey); } catch { /* Ignore unavailable local storage. */ } setDidReturn(false); setCopyFallback(false); }} className={secondary}>New message</button></div>{history.length ? <div className="mt-4 space-y-2">{history.map((message) => <button type="button" key={message.id} onClick={() => openMessage(message)} className="w-full rounded-xl border border-slate-200 p-3 text-left transition hover:border-indigo-300 dark:border-slate-700"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-extrabold uppercase tracking-wide text-indigo-600">{message.type}</span><span className="text-xs text-slate-500">{message.sent} sent · {message.skipped} skipped · {message.reached.length} groups</span></div><p className="mt-1 line-clamp-2 text-sm font-semibold">{message.text}</p><p className="mt-1 text-[11px] text-slate-400">{new Date(message.created_at).toLocaleString()}</p></button>)}</div> : <p className="mt-4 rounded-xl border border-dashed p-7 text-center text-sm text-slate-500">No group messages yet. Create an announcement or prepare one from Attendance or Results.</p>}</section>
     </>}
     <footer className="mt-14 border-t border-slate-200 pt-6 text-center text-xs text-slate-400">Designed &amp; created by Sarvesh Raje</footer>
   </div></main>;
