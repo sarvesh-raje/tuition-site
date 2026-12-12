@@ -139,7 +139,7 @@ export default function BatchesPage() {
     setError("");
     setBatchModal(true);
   }
-  function openEditBatch(batch: Batch) {
+  const openEditBatch = useCallback((batch: Batch) => {
     setEditingBatchId(batch.id);
     setBatchDraft({
       class_level: String(batch.class_level),
@@ -152,7 +152,7 @@ export default function BatchesPage() {
     });
     setError("");
     setBatchModal(true);
-  }
+  }, []);
   useEffect(() => {
     if (loading || batchModal) return;
     const editId = new URLSearchParams(window.location.search).get("edit");
@@ -218,7 +218,7 @@ export default function BatchesPage() {
     setError("");
     setStudentModal(true);
   }
-  function openEditStudent(student: Student) {
+  const openEditStudent = useCallback((student: Student) => {
     const batch = batches.find((item) => item.id === student.batch_id);
     setEditingStudentId(student.id);
     setStudentDraft({
@@ -231,7 +231,7 @@ export default function BatchesPage() {
     });
     setError("");
     setStudentModal(true);
-  }
+  }, [batches]);
   useEffect(() => {
     if (loading || studentModal) return;
     const studentId = new URLSearchParams(window.location.search).get("student");
