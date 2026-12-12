@@ -1,45 +1,67 @@
-# mv² Mathematics Coaching
+# MV² Maths Tuition
 
-A mobile-first coaching website and private teacher workspace built with Next.js, Supabase and Vercel.
+A mobile-first, installable PWA for the teacher of MV². Built with Next.js App Router, TypeScript, Tailwind CSS, Supabase Auth/Postgres and Vercel.
 
-## Features
+## Included
 
-- Public coaching homepage and private teacher sign-in.
-- Batch and student management.
-- Combined or single-batch attendance with present, absent and late statuses.
-- Class cancellation records excluded from attendance calculations.
-- One central Message Center for reviewing, editing and manually sending every WhatsApp message.
-- Payment records with flexible labels, methods, optional notes and shareable receipts.
-- Private teacher settings and installable PWA support.
+- One teacher account with email/password sign-in and database-enforced sign-up blocking after the first account.
+- Private teacher workspace with bottom navigation for Dashboard, Batches, Attendance, Results, Payments and Messages.
+- Batch and student management, optional parent contact numbers and WhatsApp group links.
+- Single-batch and combined attendance, class cancellation records and attendance history.
+- Multi-batch tests, marks, ranks and token-only report cards.
+- Confirmed payment records and private token-only receipts.
+- One guided Message Center for group messages. The teacher reviews, copies and sends each message manually.
+- Settings for coaching name, tagline, teacher phone and address.
+- Installable PWA manifest, service worker, offline page and logo-based icons.
+- Light and dark appearance.
 
-## Environment
+## Required environment variables
 
-Create `.env.local`:
+Create \`.env.local\` in the project root using the values from Supabase:
 
-```env
+\`\`\`env
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-```
+\`\`\`
 
-Never expose a Supabase service-role or secret key in a public environment variable.
+The same variable names are listed in \`.env.example\`. No service-role key or messaging provider key is required by the app.
+
+## First teacher sign-in
+
+1. Open the Supabase project.
+2. Go to Authentication → Users and create the teacher account with an email address and password.
+3. Open the website and choose Teacher portal.
+4. Sign in with that email and password.
+
+The database trigger registers the first Auth user as the teacher and blocks later account creation. Parents do not sign in. Add real batches and students from the teacher workspace; the app does not insert demo records.
 
 ## Run locally
 
-```bash
+Install the project dependencies, then run:
+
+\`\`\`bash
 npm install
 npm run dev
-```
+\`\`\`
 
-## First teacher account
+Open the local address printed by Next.js. Run \`npm run lint\` and \`npm run build\` before deployment.
 
-Public sign-up is disabled. Create the teacher account from Supabase Authentication → Users, then sign in through the Teacher portal. Add real batches and students in the private workspace; no demo records are inserted.
+## Group messaging
 
-## Privacy and messaging
+Each active batch can have one WhatsApp group link. Attendance, cancellation and result workflows prepare batch-specific messages in the Message Center. Announcements can use \`{batch}\`, \`{coaching_name}\` and \`{teacher_phone}\`.
 
-Teacher-owned records are protected by row-level security. Public visitors can view coaching information and active batches. The public receipt route reveals one payment only when its unguessable receipt token is provided. It does not expose student lists or payment searches.
+The teacher taps Copy message & open group, pastes the message into WhatsApp and taps Send. The site does not send automatically and does not use the WhatsApp Cloud API, webhooks or templates. Payment receipts are private and can be opened as a single-parent WhatsApp message from the Payments screen.
 
-All WhatsApp messages are queued in `/admin/messages`. The teacher reviews and edits each message, opens WhatsApp from the Message Center, and taps Send manually; the website never sends messages automatically.
+## Public links and privacy
+
+Teacher-owned tables use row-level security. Anonymous database access to tables is revoked. The only anonymous database lookups are \`get_receipt(token)\` and \`get_report_card(token)\`; each returns one record only when its unguessable token matches. Student lists and payment searches are never public.
+
+The public home page is a presentation shell. Displaying editable coaching details and active batches there would require a separate public-safe read path, which is intentionally not enabled under the current database access rule.
+
+## Install the PWA
+
+Open the website in a supported mobile browser and use its browser menu to install or add the app to the home screen. The service worker provides the offline fallback page.
 
 ## Deployment
 
-The repository is connected to Vercel. Commits to the main branch trigger a production deployment.
+The repository is connected to Vercel. Add the two Supabase environment variables above to the Vercel project, then deploy the main branch.
