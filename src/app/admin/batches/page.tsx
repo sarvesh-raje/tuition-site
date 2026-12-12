@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type Batch = {
@@ -297,7 +298,7 @@ export default function BatchesPage() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <a href="/admin" className="text-sm font-semibold text-indigo-600 hover:text-indigo-800">← Teacher workspace</a>
+            <Link href="/admin" className="text-sm font-semibold text-indigo-600 hover:text-indigo-800">← Teacher workspace</Link>
             <p className="mt-5 text-xs font-extrabold uppercase tracking-[.18em] text-indigo-600">Class management</p>
             <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">Batches & students</h1>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Set class timings, manage enrolments and keep every record together.</p>
