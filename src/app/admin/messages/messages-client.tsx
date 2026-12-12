@@ -26,7 +26,6 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   const [targets, setTargets] = useState<Target[]>([]);
   const [activeMessageId, setActiveMessageId] = useState(initialMessageId);
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
-  const [classFilter, setClassFilter] = useState<number | "all">("all");
   const [messageType, setMessageType] = useState<Message["type"]>("announcement");
   const [draftText, setDraftText] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -72,14 +71,14 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   const currentTarget = activeTargets[currentIndex] || null;
   const currentBatch = currentTarget ? batches.find((batch) => batch.id === currentTarget.batch_id) || null : null;
   const linkedBatches = batches.filter((batch) => Boolean(batch.whatsapp_group_url));
-  const visibleBatches = batches.filter((batch) => classFilter === "all" || batch.class_level === classFilter);
+  const visibleBatches = batches;
   const sentCount = activeTargets.filter((target) => target.status === "sent").length;
   const skippedCount = activeTargets.filter((target) => target.status === "skipped").length;
   const pendingCount = activeTargets.filter((target) => target.status === "pending").length;
 
   useEffect(() => {
     if (mode === "guide" && currentTarget) setCurrentText(currentTarget.text || activeMessage?.text || "");
-  }, [mode, currentTarget?.id, activeMessage?.id]);
+  }, [mode, currentTarget?.id, activeMessage?.id, activeMessage?.text]);
 
   useEffect(() => {
     if (copyFallback) { fallbackRef.current?.focus(); fallbackRef.current?.select(); }
@@ -174,10 +173,11 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
   async function completeCurrent(status: "sent" | "skipped") {
     if (!currentTarget || !activeMessage) return;
     setSaving(true); setError("");
-    const nextIndex = currentIndex + 1;
+    const nextPending = activeTargets.findIndex((target, index) => index > currentIndex && target.status === "pending");
+    const nextIndex = nextPending < 0 ? activeTargets.length : nextPending;
     const { error: targetError } = await supabase.from("group_message_targets").update({ status, sent_at: status === "sent" ? new Date().toISOString() : null }).eq("id", currentTarget.id);
     if (targetError) { setSaving(false); setError(targetError.message); return; }
-    const completed = nextIndex >= activeTargets.length;
+    const completed = nextPending < 0;
     const { error: messageError } = await supabase.from("group_messages").update({ current_target_index: nextIndex, completed_at: completed ? new Date().toISOString() : null }).eq("id", activeMessage.id);
     if (messageError) { setSaving(false); setError(messageError.message); return; }
     setTargets((old) => old.map((item) => item.id === currentTarget.id ? { ...item, status, sent_at: status === "sent" ? new Date().toISOString() : null } : item));
@@ -193,8 +193,10 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     const { error: retryError } = await supabase.from("group_message_targets").update({ status: "pending", sent_at: null }).eq("group_message_id", activeMessage.id).eq("status", "skipped");
     if (retryError) { setError(retryError.message); return; }
     const firstIndex = Math.min(...skipped.map((target) => target.position));
-    await supabase.from("group_messages").update({ current_target_index: firstIndex, completed_at: null }).eq("id", activeMessage.id);
+    const { error: messageError } = await supabase.from("group_messages").update({ current_target_index: firstIndex, completed_at: null }).eq("id", activeMessage.id);
+    if (messageError) { setError(messageError.message); return; }
     setTargets((old) => old.map((target) => target.group_message_id === activeMessage.id && target.status === "skipped" ? { ...target, status: "pending", sent_at: null } : target));
+    setMessages((old) => old.map((message) => message.id === activeMessage.id ? { ...message, current_target_index: firstIndex, completed_at: null } : message));
     setCurrentIndex(firstIndex); setMode("guide"); setDidReturn(false); setNotice("Skipped groups are ready to retry.");
   }
 
