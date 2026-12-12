@@ -20,9 +20,9 @@ type Student = {
   enrolment_id: string;
   name: string;
   student_phone: string;
-  parent_name: string;
-  parent_phone: string;
-  batch_id: string | null;
+  parent_name: string | null;
+  parent_phone: string | null;
+  batch_id: string;
 };
 type BatchDraft = {
   class_level: string;
