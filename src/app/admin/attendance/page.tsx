@@ -145,7 +145,7 @@ export default function AttendancePage() {
       .insert({ owner_id: userId, type: "cancelled", text: "Class cancellation · " + date })
       .select("id").single();
     if (messageError || !message) { setSaving(false); setError("Cancellation saved, but the group message could not be prepared: " + (messageError?.message || "Unknown error")); return; }
-    const targets = targetBatches.map((batch) => ({
+    const targets = targetBatches.map((batch, position) => ({
       owner_id: userId,
       group_message_id: message.id,
       batch_id: batch.id,
