@@ -12,7 +12,6 @@ export default async function PaymentsPage() {
     supabase.from("students").select("id,name,enrolment_id,batch_id").eq("owner_id", user.id).order("name"),
     supabase.from("batches").select("id,name,class_level").eq("owner_id", user.id).order("class_level").order("name"),
     supabase.from("payments").select("id,student_id,amount,label,method,note,receipt_token,confirmed_at").eq("owner_id", user.id).order("confirmed_at", { ascending: false }).limit(2000),
-    supabase.from("settings").select("coaching_name").eq("owner_id", user.id).maybeSingle()
   ]);
   const errors = [studentsError, batchesError, paymentsError].filter(Boolean);
   if (errors.length) throw new Error(errors.map((error) => error?.message).join("; "));
