@@ -20,8 +20,6 @@ export default function PaymentsClient({students,batches,payments}:{students:Stu
  const total=dateFiltered.reduce((sum,p)=>sum+Number(p.amount||0),0);
  function submit(form:FormData){setError("");start(async()=>{try{const studentId=String(form.get("student_id")||"");const token=await confirmPayment(form);setReceipt({token});setAmount("");setLabel("");setNote("");setSelected("");router.refresh();}catch(e){setError(e instanceof Error?e.message:"Could not confirm payment.");}});}
  function receiptLink(token:string){return window.location.origin+"/receipt/"+token;}
- function normalizedParentPhone(){const digits=(receipt?.parentPhone||"").replace(/\D/g,"");return digits.length===10?"91"+digits:digits.length===12&&digits.startsWith("91")?digits:"";}
- function receiptWhatsAppLink(){if(!receipt)return "#";const message="Namaste "+receipt.parentName+", we received your payment of Rs "+receipt.amount+" for "+receipt.label+". Your receipt: "+receiptLink(receipt.token)+" - "+coachingName;return "https://wa.me/"+normalizedParentPhone()+"?text="+encodeURIComponent(message);}
  return <main className="min-h-screen px-5 pb-16 pt-7 sm:px-8"><div className="mx-auto max-w-5xl">
   <header className="flex items-center justify-between"><Link href="/admin" className="font-extrabold">mv² · Teacher workspace</Link><Link href="/admin" className="rounded-full border px-4 py-2 text-sm">← Dashboard</Link></header>
   <div className="mt-8"><p className="section-eyebrow">MANAGEMENT</p><h1 className="mt-2 text-3xl font-black">Payments</h1><p className="mt-2 text-sm text-slate-500">Record confirmed payments and share receipts.</p></div>
