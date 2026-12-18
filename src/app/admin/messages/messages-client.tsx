@@ -24,7 +24,7 @@ export default function MessagesClient() {
   const [settings, setSettings] = useState<Settings>({ coaching_name: "MV²", teacher_phone: "" });
   const [messages, setMessages] = useState<Message[]>([]);
   const [targets, setTargets] = useState<Target[]>([]);
-  const [activeMessageId, setActiveMessageId] = useState(initialMessageId);
+  const [activeMessageId, setActiveMessageId] = useState("");
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   const [draftText, setDraftText] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
