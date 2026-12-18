@@ -10,7 +10,7 @@ A mobile-first, installable PWA for the teacher of MV². Built with Next.js App 
 - Single-batch and combined attendance, class cancellation records and attendance history.
 - Multi-batch tests, marks, ranks and token-only report cards.
 - Confirmed payment records and private token-only receipts.
-- One guided Message Center for group messages. The teacher reviews, copies and sends each message manually.
+- One central Message Center for custom group messages. The teacher reviews, copies and sends each message manually.
 - Settings for coaching name, tagline, teacher phone and address.
 - Installable PWA manifest, service worker, offline page and logo-based icons.
 - Light and dark appearance.
@@ -48,9 +48,9 @@ Open the local address printed by Next.js. Run \`npm run lint\` and \`npm run bu
 
 ## Group messaging
 
-Each active batch can have one WhatsApp group link. Attendance, cancellation and result workflows prepare batch-specific messages in the Message Center. Announcements can use \`{batch}\`, \`{coaching_name}\` and \`{teacher_phone}\`.
+Each active batch can have one WhatsApp group link. The teacher writes custom messages in the Message Center and selects linked batch groups. Messages can use \`{batch}\`, \`{coaching_name}\` and \`{teacher_phone}\`.
 
-The teacher taps Copy message & open group, pastes the message into WhatsApp and taps Send. The site does not send automatically and does not use the WhatsApp Cloud API, webhooks or templates. Payment receipts are private token-only links. WhatsApp messages are prepared and sent manually through the Message Center only.
+The teacher reviews each group-specific message, copies it, opens the selected WhatsApp group, pastes it and taps Send. The site does not send automatically and does not use the WhatsApp Cloud API, webhooks or templates. Payment receipts are private token-only links and are not sent from the Payments screen.
 
 ## Public links and privacy
 
