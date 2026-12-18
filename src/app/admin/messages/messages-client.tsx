@@ -8,7 +8,6 @@ type Batch = { id: string; class_level: number; name: string; whatsapp_group_url
 type Message = { id: string; type: "custom"; text: string; created_at: string; current_target_index: number; completed_at: string | null };
 type Target = { id: string; group_message_id: string; batch_id: string; status: "pending" | "sent" | "skipped"; sent_at: string | null; text: string | null; position: number };
 type Settings = { coaching_name: string | null; teacher_phone: string | null };
-type Props = { initialMessageId?: string };
 
 const panel = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900";
 const primary = "inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-40";
@@ -17,7 +16,7 @@ const field = "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white 
 const progressKey = (id: string) => "mv2-group-message-" + id;
 const activeMessageKey = "mv2-active-group-message";
 
-export default function MessagesClient({ initialMessageId = "" }: Props) {
+export default function MessagesClient() {
   const supabase = useMemo(() => createClient(), []);
   const fallbackRef = useRef<HTMLTextAreaElement>(null);
   const [ownerId, setOwnerId] = useState("");
@@ -58,8 +57,8 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
     if (targetResult.error) setError(targetResult.error.message);
     setBatches(batchRows); setSettings({ coaching_name: settingResult.data?.coaching_name || "MV²", teacher_phone: settingResult.data?.teacher_phone || "" });
     setMessages(messageRows); setTargets((targetResult.data || []) as Target[]);
-    let restoreMessageId = initialMessageId;
-    if (!restoreMessageId) { try { restoreMessageId = window.localStorage.getItem(activeMessageKey) || ""; } catch { /* Ignore unavailable local storage. */ } }
+    let restoreMessageId = "";
+    try { restoreMessageId = window.localStorage.getItem(activeMessageKey) || ""; } catch { /* Ignore unavailable local storage. */ }
     if (restoreMessageId) {
       const initial = messageRows.find((message) => message.id === restoreMessageId);
       if (initial) {
@@ -72,7 +71,7 @@ export default function MessagesClient({ initialMessageId = "" }: Props) {
       }
     }
     setLoading(false);
-  }, [supabase, initialMessageId]);
+  }, [supabase]);
 
   useEffect(() => { void load(); }, [load]);
 
