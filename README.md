@@ -50,7 +50,7 @@ Open the local address printed by Next.js. Run \`npm run lint\` and \`npm run bu
 
 Each active batch can have one WhatsApp group link. Attendance, cancellation and result workflows prepare batch-specific messages in the Message Center. Announcements can use \`{batch}\`, \`{coaching_name}\` and \`{teacher_phone}\`.
 
-The teacher taps Copy message & open group, pastes the message into WhatsApp and taps Send. The site does not send automatically and does not use the WhatsApp Cloud API, webhooks or templates. Payment receipts are private and can be opened as a single-parent WhatsApp message from the Payments screen.
+The teacher taps Copy message & open group, pastes the message into WhatsApp and taps Send. The site does not send automatically and does not use the WhatsApp Cloud API, webhooks or templates. Payment receipts are private token-only links. WhatsApp messages are prepared and sent manually through the Message Center only.
 
 ## Public links and privacy
 
