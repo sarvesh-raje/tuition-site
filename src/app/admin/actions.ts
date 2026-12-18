@@ -32,6 +32,15 @@ export async function confirmPayment(formData: FormData): Promise<string> {
   return data.receipt_token;
 }
 
+export async function deletePayment(paymentId: string) {
+  const { supabase, ownerId } = await ownerClient();
+  if (!paymentId) throw new Error("Choose a payment to delete.");
+  const { data, error } = await supabase.from("payments").delete().eq("id", paymentId).eq("owner_id", ownerId).select("id").maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Payment not found or you do not have permission to delete it.");
+  revalidatePath("/admin"); revalidatePath("/admin/payments");
+}
+
 export async function updateSettings(formData: FormData) {
   const { supabase, ownerId } = await ownerClient();
   const payload = {
